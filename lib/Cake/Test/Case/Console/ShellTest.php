@@ -822,12 +822,12 @@ class ShellTest extends CakeTestCase
 	{
 		$Shell = $this->getMock('Shell', ['hasTask', 'startup'], [], '', false);
 		$task = $this->getMock('Shell', ['execute', 'runCommand'], [], '', false);
-		$task->expects($this->any())
+		$task->expects($this->once())
 			->method('runCommand')
 			->with('execute', ['one', 'value']);
 
 		$Shell->expects($this->once())->method('startup');
-		$Shell->expects($this->any())
+		$Shell
 			->method('hasTask')
 			->will($this->returnValue(true));
 

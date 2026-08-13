@@ -210,7 +210,7 @@ class ControllerTestCaseTest extends CakeTestCase {
 			->will($this->returnValue(true));
 		$this->assertTrue($Posts->RequestHandler->isPut());
 
-		$Posts->Auth->Session->expects($this->any())
+		$Posts->Auth->Session
 			->method('write')
 			->will($this->returnValue('written!'));
 		$this->assertEquals('written!', $Posts->Auth->Session->write('something'));

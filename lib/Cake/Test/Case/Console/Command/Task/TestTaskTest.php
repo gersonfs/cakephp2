@@ -234,15 +234,12 @@ class TestTaskTest extends CakeTestCase {
 
 		$file = TESTS . 'Case' . DS . 'Model' . DS . 'MyClassTest.php';
 
-		$this->Task->expects($this->at(1))->method('createFile')
-			->with($file, $this->anything());
+		$this->Task->expects($this->at(1, array($file, $this->anything())))->method('createFile');
 
-		$this->Task->expects($this->at(3))->method('createFile')
-			->with($file, $this->anything());
+		$this->Task->expects($this->at(3, array($file, $this->anything())))->method('createFile');
 
 		$file = TESTS . 'Case' . DS . 'Controller' . DS . 'CommentsControllerTest.php';
-		$this->Task->expects($this->at(5))->method('createFile')
-			->with($file, $this->anything());
+		$this->Task->expects($this->at(5, array($file, $this->anything())))->method('createFile');
 
 		$this->Task->bake('Model', 'MyClass');
 		$this->Task->bake('Model', 'MyClass');
@@ -621,7 +618,7 @@ class TestTaskTest extends CakeTestCase {
 
 		$this->Task->plugin = 'TestPlugin';
 		$path = $testApp . 'TestPlugin' . DS . 'Test' . DS . 'Case' . DS . 'View' . DS . 'Helper' . DS . 'OtherHelperTest.php';
-		$this->Task->expects($this->any())
+		$this->Task
 			->method('in')
 			->will($this->onConsecutiveCalls(
 				5, //helper
@@ -633,9 +630,8 @@ class TestTaskTest extends CakeTestCase {
 			->method('createFile')
 			->with($path, $this->anything());
 
-		$this->Task->stdout->expects($this->at(21))
-			->method('write')
-			->with('1. OtherHelperHelper');
+		$this->Task->stdout->expects($this->at(21, array('1. OtherHelperHelper')))
+			->method('write');
 
 		$this->Task->execute();
 	}
@@ -714,7 +710,7 @@ class TestTaskTest extends CakeTestCase {
 				$this->anything(),
 				$this->stringContains('class TestTaskTagTest extends CakeTestCase')
 			);
-		$this->Task->expects($this->any())->method('isLoadableClass')->will($this->returnValue(true));
+		$this->Task->method('isLoadableClass')->will($this->returnValue(true));
 		$this->Task->execute();
 	}
 
@@ -731,7 +727,7 @@ class TestTaskTest extends CakeTestCase {
 				$this->anything(),
 				$this->stringContains('class TestTaskTagTest extends CakeTestCase')
 			);
-		$this->Task->expects($this->any())->method('isLoadableClass')->will($this->returnValue(true));
+		$this->Task->method('isLoadableClass')->will($this->returnValue(true));
 		$this->Task->execute();
 	}
 

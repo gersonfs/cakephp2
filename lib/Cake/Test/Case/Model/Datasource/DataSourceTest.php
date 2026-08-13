@@ -122,7 +122,7 @@ class DataSourceTest extends CakeTestCase {
 			array('getDataSource'),
 			array(array('ds' => $this->sourceName))
 		);
-		$this->Model->expects($this->any())
+		$this->Model
 			->method('getDataSource')
 			->will($this->returnValue($this->Source));
 	}
@@ -211,7 +211,7 @@ class DataSourceTest extends CakeTestCase {
 				),
 			),
 		);
-		$this->Source->expects($this->any())
+		$this->Source
 			->method('read')
 			->will($this->returnValue(array(
 				array($this->Model->alias => array('count' => 1))
@@ -232,7 +232,7 @@ class DataSourceTest extends CakeTestCase {
  * @return void
  */
 	public function testDelete() {
-		$this->Source->expects($this->any())
+		$this->Source
 			->method('read')
 			->will($this->returnValue(array(
 				array($this->Model->alias => array('count' => 1))

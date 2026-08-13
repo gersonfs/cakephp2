@@ -290,11 +290,8 @@ class ViewTaskTest extends CakeTestCase {
 	public function testBakeView() {
 		$this->Task->controllerName = 'ViewTaskComments';
 
-		$this->Task->expects($this->at(0))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'view.ctp',
-				$this->stringContains('View Task Articles')
-			);
+		$this->Task->expects($this->at(0, array(TMP . 'ViewTaskComments' . DS . 'view.ctp',
+				$this->stringContains('View Task Articles'))))->method('createFile');
 
 		$this->Task->bake('view', true);
 	}
@@ -307,11 +304,8 @@ class ViewTaskTest extends CakeTestCase {
 	public function testBakeEdit() {
 		$this->Task->controllerName = 'ViewTaskComments';
 
-		$this->Task->expects($this->at(0))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'edit.ctp',
-				new \PHPUnit\Framework\Constraint\IsAnything()
-			);
+		$this->Task->expects($this->at(0, array(TMP . 'ViewTaskComments' . DS . 'edit.ctp',
+				new \PHPUnit\Framework\Constraint\IsAnything())))->method('createFile');
 		$this->Task->bake('edit', true);
 	}
 
@@ -324,11 +318,8 @@ class ViewTaskTest extends CakeTestCase {
 		$this->Task->controllerName = 'ViewTaskComments';
 
 		$expected = file_get_contents(CAKE . 'Test' . DS . 'bake_compare' . DS . 'View' . DS . 'index.ctp');
-		$this->Task->expects($this->at(0))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'index.ctp',
-				$expected
-			);
+		$this->Task->expects($this->at(0, array(TMP . 'ViewTaskComments' . DS . 'index.ctp',
+				$expected)))->method('createFile');
 		$this->Task->bake('index', true);
 	}
 
@@ -377,21 +368,12 @@ class ViewTaskTest extends CakeTestCase {
 	public function testBakeActions() {
 		$this->Task->controllerName = 'ViewTaskComments';
 
-		$this->Task->expects($this->at(0))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'view.ctp',
-				$this->stringContains('View Task Comments')
-			);
-		$this->Task->expects($this->at(1))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'edit.ctp',
-				$this->stringContains('Edit View Task Comment')
-			);
-		$this->Task->expects($this->at(2))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'index.ctp',
-				$this->stringContains('ViewTaskComment')
-			);
+		$this->Task->expects($this->at(0, array(TMP . 'ViewTaskComments' . DS . 'view.ctp',
+				$this->stringContains('View Task Comments'))))->method('createFile');
+		$this->Task->expects($this->at(1, array(TMP . 'ViewTaskComments' . DS . 'edit.ctp',
+				$this->stringContains('Edit View Task Comment'))))->method('createFile');
+		$this->Task->expects($this->at(2, array(TMP . 'ViewTaskComments' . DS . 'index.ctp',
+				$this->stringContains('ViewTaskComment'))))->method('createFile');
 
 		$this->Task->bakeActions(array('view', 'edit', 'index'), array());
 	}
@@ -404,7 +386,7 @@ class ViewTaskTest extends CakeTestCase {
 	public function testCustomAction() {
 		$this->Task->controllerName = 'ViewTaskComments';
 
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls('', 'my_action', 'y'));
 
 		$this->Task->expects($this->once())->method('createFile')
@@ -427,16 +409,10 @@ class ViewTaskTest extends CakeTestCase {
 		$this->Task->Controller->expects($this->once())->method('listAll')
 			->will($this->returnValue(array('view_task_comments')));
 
-		$this->Task->expects($this->at(0))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'index.ctp',
-				$this->anything()
-			);
-		$this->Task->expects($this->at(1))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'add.ctp',
-				$this->anything()
-			);
+		$this->Task->expects($this->at(0, array(TMP . 'ViewTaskComments' . DS . 'index.ctp',
+				$this->anything())))->method('createFile');
+		$this->Task->expects($this->at(1, array(TMP . 'ViewTaskComments' . DS . 'add.ctp',
+				$this->anything())))->method('createFile');
 		$this->Task->expects($this->exactly(2))->method('createFile');
 
 		$this->Task->execute();
@@ -488,16 +464,10 @@ class ViewTaskTest extends CakeTestCase {
 	public function testExecuteWithController() {
 		$this->Task->args[0] = 'ViewTaskComments';
 
-		$this->Task->expects($this->at(0))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'index.ctp',
-				$this->anything()
-			);
-		$this->Task->expects($this->at(1))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'add.ctp',
-				$this->anything()
-			);
+		$this->Task->expects($this->at(0, array(TMP . 'ViewTaskComments' . DS . 'index.ctp',
+				$this->anything())))->method('createFile');
+		$this->Task->expects($this->at(1, array(TMP . 'ViewTaskComments' . DS . 'add.ctp',
+				$this->anything())))->method('createFile');
 		$this->Task->expects($this->exactly(2))->method('createFile');
 
 		$this->Task->execute();
@@ -521,16 +491,10 @@ class ViewTaskTest extends CakeTestCase {
 	public function testExecuteWithControllerVariations($name) {
 		$this->Task->args = array($name);
 
-		$this->Task->expects($this->at(0))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'index.ctp',
-				$this->anything()
-			);
-		$this->Task->expects($this->at(1))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'add.ctp',
-				$this->anything()
-			);
+		$this->Task->expects($this->at(0, array(TMP . 'ViewTaskComments' . DS . 'index.ctp',
+				$this->anything())))->method('createFile');
+		$this->Task->expects($this->at(1, array(TMP . 'ViewTaskComments' . DS . 'add.ctp',
+				$this->anything())))->method('createFile');
 		$this->Task->execute();
 	}
 
@@ -546,17 +510,14 @@ class ViewTaskTest extends CakeTestCase {
 		$this->Task->args[0] = 'ViewTaskArticles';
 		$this->Task->params['admin'] = 1;
 
-		$this->Task->Project->expects($this->any())->method('getPrefix')->will($this->returnValue('admin_'));
+		$this->Task->Project->method('getPrefix')->will($this->returnValue('admin_'));
 
 		$this->Task->expects($this->exactly(4))->method('createFile');
 
 		$views = array('admin_index.ctp', 'admin_add.ctp', 'admin_view.ctp', 'admin_edit.ctp');
 		foreach ($views as $i => $view) {
-			$this->Task->expects($this->at($i))->method('createFile')
-				->with(
-					TMP . 'ViewTaskArticles' . DS . $view,
-					$this->anything()
-				);
+			$this->Task->expects($this->at($i, array(TMP . 'ViewTaskArticles' . DS . $view,
+					$this->anything())))->method('createFile');
 		}
 		$this->Task->execute();
 		Configure::write('Routing', $_back);
@@ -575,32 +536,20 @@ class ViewTaskTest extends CakeTestCase {
 		$this->Task->Controller->expects($this->once())->method('getName')
 			->will($this->returnValue('ViewTaskComments'));
 
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls('y', 'y', 'n'));
 
-		$this->Task->expects($this->at(3))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'index.ctp',
-				$this->stringContains('ViewTaskComment')
-			);
+		$this->Task->expects($this->at(3, array(TMP . 'ViewTaskComments' . DS . 'index.ctp',
+				$this->stringContains('ViewTaskComment'))))->method('createFile');
 
-		$this->Task->expects($this->at(4))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'view.ctp',
-				$this->stringContains('ViewTaskComment')
-			);
+		$this->Task->expects($this->at(4, array(TMP . 'ViewTaskComments' . DS . 'view.ctp',
+				$this->stringContains('ViewTaskComment'))))->method('createFile');
 
-		$this->Task->expects($this->at(5))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'add.ctp',
-				$this->stringContains('Add View Task Comment')
-			);
+		$this->Task->expects($this->at(5, array(TMP . 'ViewTaskComments' . DS . 'add.ctp',
+				$this->stringContains('Add View Task Comment'))))->method('createFile');
 
-		$this->Task->expects($this->at(6))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'edit.ctp',
-				$this->stringContains('Edit View Task Comment')
-			);
+		$this->Task->expects($this->at(6, array(TMP . 'ViewTaskComments' . DS . 'edit.ctp',
+				$this->stringContains('Edit View Task Comment'))))->method('createFile');
 
 		$this->Task->expects($this->exactly(4))->method('createFile');
 		$this->Task->execute();
@@ -640,32 +589,20 @@ class ViewTaskTest extends CakeTestCase {
 		$this->Task->Project->expects($this->once())->method('getPrefix')
 			->will($this->returnValue('admin_'));
 
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls('y', 'n', 'y'));
 
-		$this->Task->expects($this->at(3))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'admin_index.ctp',
-				$this->stringContains('ViewTaskComment')
-			);
+		$this->Task->expects($this->at(3, array(TMP . 'ViewTaskComments' . DS . 'admin_index.ctp',
+				$this->stringContains('ViewTaskComment'))))->method('createFile');
 
-		$this->Task->expects($this->at(4))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'admin_view.ctp',
-				$this->stringContains('ViewTaskComment')
-			);
+		$this->Task->expects($this->at(4, array(TMP . 'ViewTaskComments' . DS . 'admin_view.ctp',
+				$this->stringContains('ViewTaskComment'))))->method('createFile');
 
-		$this->Task->expects($this->at(5))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'admin_add.ctp',
-				$this->stringContains('Add View Task Comment')
-			);
+		$this->Task->expects($this->at(5, array(TMP . 'ViewTaskComments' . DS . 'admin_add.ctp',
+				$this->stringContains('Add View Task Comment'))))->method('createFile');
 
-		$this->Task->expects($this->at(6))->method('createFile')
-			->with(
-				TMP . 'ViewTaskComments' . DS . 'admin_edit.ctp',
-				$this->stringContains('Edit View Task Comment')
-			);
+		$this->Task->expects($this->at(6, array(TMP . 'ViewTaskComments' . DS . 'admin_edit.ctp',
+				$this->stringContains('Edit View Task Comment'))))->method('createFile');
 
 		$this->Task->expects($this->exactly(4))->method('createFile');
 		$this->Task->execute();

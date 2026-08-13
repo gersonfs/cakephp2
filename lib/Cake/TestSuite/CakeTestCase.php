@@ -16,8 +16,11 @@
  * @license       https://opensource.org/licenses/mit-license.php MIT License
  */
 
-use PHPUnit\Framework\Constraint\Attribute;
+use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Constraint\Constraint;
+use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\Exception;
+use PHPUnit\Framework\MockObject\Rule\AnyInvokedCount;
 use PHPUnit\Framework\MockObject\Stub\ConsecutiveCalls;
 use PHPUnit\Framework\MockObject\Stub\ReturnArgument;
 use PHPUnit\Framework\MockObject\Stub\ReturnCallback;
@@ -311,6 +314,28 @@ abstract class CakeTestCase extends \PHPUnit\Framework\TestCase {
 
 	public static function onConsecutiveCalls(...$values): ConsecutiveCalls {
 		return new ConsecutiveCalls($values);
+	}
+
+/**
+ * A "zero or more invocations" matcher.
+ *
+ * PHPUnit 13 hard-deprecates TestCase::any() and removes it in 14: as an
+ * expectation it asserts nothing, so the advice is to use a plain test stub —
+ * `$mock->method('x')` — instead. That advice does not carry over to the
+ * doubles built on CakeStubTrait (CakeRequest, CakeResponse and subclasses),
+ * which deliberately do not expose PHPUnit's `method()` shorthand: CakeRequest
+ * declares a real method() of its own, which is why those classes get a
+ * hand-written stub rather than a generated mock. expects() is the only way in,
+ * so a matcher meaning "no invocation count expectation" is still needed.
+ *
+ * The underlying rule object is not deprecated — it is what `method()` uses
+ * internally — only the TestCase::any() shorthand is. Passing it to expects()
+ * triggers no deprecation.
+ *
+ * @return \PHPUnit\Framework\MockObject\Rule\AnyInvokedCount
+ */
+	public static function anyInvocation(): AnyInvokedCount {
+		return new AnyInvokedCount();
 	}
 
 /**
@@ -1340,20 +1365,47 @@ abstract class CakeTestCase extends \PHPUnit\Framework\TestCase {
  * Compatibility shim for PHPUnit's removed at() method.
  * Returns a matcher that matches the n-th invocation of a method.
  *
+ * The index counts invocations of the whole mock, not of a single method:
+ * PHPUnit asks every matcher's invocation rule about every call before it
+ * checks the method name, which is the semantics the legacy matcher had.
+ *
+ * $expectedArgs replaces the `->with(...)` that used to follow this matcher.
+ * PHPUnit 13 allows only one with() configuration per doubled method, so
+ * sequencing several indexed expectations over the same method — the whole
+ * point of at() — now raises MethodParametersAlreadyConfiguredForAnotherMatcher.
+ * Checking the arguments from inside the matcher keeps the per-call assertions
+ * without registering a second parameters rule. The check runs in invokedDo(),
+ * which PHPUnit only reaches once the method name matched too; matches() alone
+ * also fires for calls to other methods of the same mock.
+ *
  * @param int $index The invocation index to match.
+ * @param array $expectedArgs Values or Constraints to match the call's
+ *   arguments against, positionally. Null skips argument checking.
  * @return \PHPUnit\Framework\MockObject\Rule\InvocationOrder
  */
-	public static function at($index) {
-		return new class($index) extends \PHPUnit\Framework\MockObject\Rule\InvocationOrder {
+	public static function at($index, ?array $expectedArgs = null) {
+		return new class($index, $expectedArgs) extends \PHPUnit\Framework\MockObject\Rule\InvocationOrder {
 			private int $_index;
+			private ?array $_expectedArgs;
 			private int $_currentIndex = -1;
 
-			public function __construct(int $index) {
+			public function __construct(int $index, ?array $expectedArgs) {
 				$this->_index = $index;
+				$this->_expectedArgs = $expectedArgs;
 			}
 
 			public function index(): int {
 				return $this->_index;
+			}
+
+			/**
+			 * The doubles built on CakeStubTrait never reach invokedDo():
+			 * CakeStubTrait intercepts the call itself and verifies the
+			 * expectations afterwards. CakeStubBuilder reads the expectation
+			 * through here so those argument checks are not lost.
+			 */
+			public function expectedArgs(): ?array {
+				return $this->_expectedArgs;
 			}
 
 			public function toString(): string {
@@ -1366,6 +1418,19 @@ abstract class CakeTestCase extends \PHPUnit\Framework\TestCase {
 			}
 
 			protected function invokedDo(\PHPUnit\Framework\MockObject\Invocation $invocation): void {
+				if ($this->_expectedArgs === null) {
+					return;
+				}
+				$actual = $invocation->parameters();
+				foreach ($this->_expectedArgs as $position => $expected) {
+					$constraint = $expected instanceof Constraint ? $expected : new IsEqual($expected);
+					Assert::assertThat($actual[$position] ?? null, $constraint, sprintf(
+						'Argument %d of the call to %s() at sequence index %d',
+						$position,
+						$invocation->methodName(),
+						$this->_index
+					));
+				}
 			}
 
 			public function verify(): void {

@@ -88,6 +88,13 @@ class CustomJsonView extends JsonView {
 class RequestHandlerComponentTest extends CakeTestCase {
 
 /**
+ * $_SERVER as it was before the test, restored in tearDown.
+ *
+ * @var array
+ */
+	protected $_server = array();
+
+/**
  * Controller property
  *
  * @var RequestHandlerTestController
@@ -108,7 +115,7 @@ class RequestHandlerComponentTest extends CakeTestCase {
  */
 	public function setUp(): void {
 		parent::setUp();
-		$this->_serverAccept = isset($_SERVER['HTTP_ACCEPT']) ? $_SERVER['HTTP_ACCEPT'] : null;
+		$this->_server = $_SERVER;
 		$this->_init();
 	}
 
@@ -134,20 +141,13 @@ class RequestHandlerComponentTest extends CakeTestCase {
 	public function tearDown(): void {
 		parent::tearDown();
 		unset($this->RequestHandler, $this->Controller);
-		unset(
-			$_SERVER['HTTP_X_REQUESTED_WITH'],
-			$_SERVER['HTTP_X_PROTOTYPE_VERSION'],
-			$_SERVER['HTTP_IF_NONE_MATCH'],
-			$_SERVER['HTTP_IF_MODIFIED_SINCE']
-		);
 		// 20 tests in this class overwrite HTTP_ACCEPT. Leaving it behind makes
 		// CakeRequest::is('json') true for every later test; AuthComponent then
 		// answers 403 and calls Component::_stop(), an exit() that ends the run.
-		if ($this->_serverAccept === null) {
-			unset($_SERVER['HTTP_ACCEPT']);
-		} else {
-			$_SERVER['HTTP_ACCEPT'] = $this->_serverAccept;
-		}
+		// Restoring the whole array rather than a hand-kept list of keys covers
+		// the rest of the 50-odd $_SERVER writes here as well — CONTENT_TYPE
+		// was reaching CakeRequestTest::testContentType.
+		$_SERVER = $this->_server;
 		if (!headers_sent()) {
 			header('Content-type: text/html'); //reset content type.
 		}
@@ -330,7 +330,7 @@ class RequestHandlerComponentTest extends CakeTestCase {
 		Router::parseExtensions('xml');
 
 		$this->Controller->request = $this->getMock('CakeRequest');
-		$this->Controller->request->expects($this->any())
+		$this->Controller->request->expects($this->anyInvocation())
 			->method('accepts')
 			->will($this->returnValue(array('application/json')));
 
@@ -517,20 +517,17 @@ class RequestHandlerComponentTest extends CakeTestCase {
  */
 	public function testRenderAsWithAttachment() {
 		$this->RequestHandler->request = $this->getMock('CakeRequest');
-		$this->RequestHandler->request->expects($this->any())
+		$this->RequestHandler->request->expects($this->anyInvocation())
 			->method('parseAccept')
 			->will($this->returnValue(array('1.0' => array('application/xml'))));
 
 		$this->RequestHandler->response = $this->getMock('CakeResponse', array('type', 'download', 'charset'));
-		$this->RequestHandler->response->expects($this->at(0))
-			->method('type')
-			->with('application/xml');
-		$this->RequestHandler->response->expects($this->at(1))
-			->method('charset')
-			->with('UTF-8');
-		$this->RequestHandler->response->expects($this->at(2))
-			->method('download')
-			->with('myfile.xml');
+		$this->RequestHandler->response->expects($this->at(0, array('application/xml')))
+			->method('type');
+		$this->RequestHandler->response->expects($this->at(1, array('UTF-8')))
+			->method('charset');
+		$this->RequestHandler->response->expects($this->at(2, array('myfile.xml')))
+			->method('download');
 
 		$this->RequestHandler->renderAs($this->Controller, 'xml', array('attachment' => 'myfile.xml'));
 
@@ -544,10 +541,8 @@ class RequestHandlerComponentTest extends CakeTestCase {
  */
 	public function testRespondAs() {
 		$this->RequestHandler->response = $this->getMock('CakeResponse', array('type'));
-		$this->RequestHandler->response->expects($this->at(0))->method('type')
-			->with('application/json');
-		$this->RequestHandler->response->expects($this->at(1))->method('type')
-			->with('text/xml');
+		$this->RequestHandler->response->expects($this->at(0, array('application/json')))->method('type');
+		$this->RequestHandler->response->expects($this->at(1, array('text/xml')))->method('type');
 
 		$result = $this->RequestHandler->respondAs('json');
 		$this->assertTrue($result);
@@ -730,20 +725,20 @@ class RequestHandlerComponentTest extends CakeTestCase {
  */
 	public function testRequestMethod() {
 		$request = $this->getMock('CakeRequest');
-		$request->expects($this->at(0))->method('is')
-			->with('get')
+		$request->expects($this->at(0, array('get')))->method('is')
+			
 			->will($this->returnValue(true));
 
-		$request->expects($this->at(1))->method('is')
-			->with('post')
+		$request->expects($this->at(1, array('post')))->method('is')
+			
 			->will($this->returnValue(false));
 
-		$request->expects($this->at(2))->method('is')
-			->with('delete')
+		$request->expects($this->at(2, array('delete')))->method('is')
+			
 			->will($this->returnValue(true));
 
-		$request->expects($this->at(3))->method('is')
-			->with('put')
+		$request->expects($this->at(3, array('put')))->method('is')
+			
 			->will($this->returnValue(false));
 
 		$this->RequestHandler->request = $request;
@@ -856,7 +851,7 @@ class RequestHandlerComponentTest extends CakeTestCase {
 		$this->Controller->response = $this->getMock('CakeResponse', array('_sendHeader'));
 		$this->Controller->RequestHandler->request = $this->Controller->request;
 		$this->Controller->RequestHandler->response = $this->Controller->response;
-		$this->Controller->request->expects($this->any())->method('is')->will($this->returnValue(true));
+		$this->Controller->request->expects($this->anyInvocation())->method('is')->will($this->returnValue(true));
 		$this->Controller->RequestHandler->expects($this->once())->method('_stop');
 
 		ob_start();
@@ -885,7 +880,7 @@ class RequestHandlerComponentTest extends CakeTestCase {
 		$this->Controller->response = $this->getMock('CakeResponse', array('_sendHeader'));
 		$this->Controller->RequestHandler->request = $this->Controller->request;
 		$this->Controller->RequestHandler->response = $this->Controller->response;
-		$this->Controller->request->expects($this->any())->method('is')->will($this->returnValue(true));
+		$this->Controller->request->expects($this->anyInvocation())->method('is')->will($this->returnValue(true));
 		$this->Controller->RequestHandler->expects($this->once())->method('_stop');
 
 		ob_start();

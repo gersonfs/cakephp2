@@ -50,7 +50,7 @@ class ActionsAuthorizeTest extends CakeTestCase {
  * @return void
  */
 	protected function _mockAcl() {
-		$this->Collection->expects($this->any())
+		$this->Collection->expects($this->atLeastOnce())
 			->method('load')
 			->with('Acl')
 			->will($this->returnValue($this->Acl));

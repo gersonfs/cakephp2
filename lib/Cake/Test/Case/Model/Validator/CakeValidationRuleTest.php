@@ -185,7 +185,7 @@ class CakeValidationRuleTest extends CakeTestCase {
  */
 	public function testCheckRequiredWhenRequiredAndAllowEmpty() {
 		$Rule = $this->getMock('CakeValidationRule', array('isRequired'));
-		$Rule->expects($this->any())
+		$Rule
 			->method('isRequired')
 			->will($this->returnValue(true));
 		$Rule->allowEmpty = true;

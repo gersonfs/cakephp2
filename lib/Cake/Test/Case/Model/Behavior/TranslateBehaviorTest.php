@@ -760,7 +760,7 @@ class TranslateBehaviorTest extends CakeTestCase {
 				'content' => 'Content #4',
 			)
 		);
-		$Mock->expects($this->at(0))->method('save')->with($with, array('atomic' => false));
+		$Mock->expects($this->at(0, array($with, array('atomic' => false))))->method('save');
 
 		$with = array(
 			'TranslateTestModel' => array (
@@ -771,7 +771,7 @@ class TranslateBehaviorTest extends CakeTestCase {
 				'content' => 'Title #4',
 			)
 		);
-		$Mock->expects($this->at(1))->method('save')->with($with, array('atomic' => false));
+		$Mock->expects($this->at(1, array($with, array('atomic' => false))))->method('save');
 
 		$TestModel->create();
 		$TestModel->saveAssociated($data, array('atomic' => false));

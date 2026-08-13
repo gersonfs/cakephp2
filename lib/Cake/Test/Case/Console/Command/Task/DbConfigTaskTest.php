@@ -63,7 +63,7 @@ class DbConfigTaskTest extends CakeTestCase {
  * @return void
  */
 	public function testGetConfig() {
-		$this->Task->expects($this->any())
+		$this->Task
 			->method('in')
 			->will($this->returnValue('test'));
 
@@ -110,8 +110,7 @@ class DbConfigTaskTest extends CakeTestCase {
 		$this->Task->expects($this->at(12))->method('in')->will($this->returnValue('n')); //encoding
 		$this->Task->expects($this->at(13))->method('in')->will($this->returnValue('y')); //looks good
 		$this->Task->expects($this->at(14))->method('in')->will($this->returnValue('n')); //another
-		$this->Task->expects($this->at(15))->method('bake')
-			->with(array(
+		$this->Task->expects($this->at(15, array(array(
 				array(
 					'name' => 'default',
 					'datasource' => 'mysql',
@@ -125,7 +124,7 @@ class DbConfigTaskTest extends CakeTestCase {
 					'port' => '',
 					'schema' => null
 				)
-			));
+			))))->method('bake');
 
 		$this->Task->execute();
 	}

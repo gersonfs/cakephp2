@@ -92,6 +92,22 @@ class CustomTestEventListener extends CakeEventTestListener implements CakeEvent
 class CakeEventManagerTest extends CakeTestCase {
 
 /**
+ * Puts a clean manager back in the global slot.
+ *
+ * testDispatchLocalHandledByGlobal and testDispatchWithGlobalAndLocalEvents
+ * attach to the global manager and never detach, and other tests here swap it
+ * for a mock. CakeEventManager::listeners() merges the global listeners into
+ * every local manager's result, so whatever stays attached turns up in
+ * testAttachListeners' expected list.
+ *
+ * @return void
+ */
+	public function tearDown(): void {
+		parent::tearDown();
+		CakeEventManager::instance(new CakeEventManager());
+	}
+
+/**
  * Tests the attach() method for a single event key in multiple queues
  *
  * @return void
@@ -241,12 +257,11 @@ class CakeEventManagerTest extends CakeTestCase {
 		$manager->attach(array($anotherListener, 'listenerFunction'), 'fake.event');
 		$event = new CakeEvent('fake.event');
 
-		$listener->expects($this->at(0))->method('listenerFunction')
-			->with($event)
+		$listener->expects($this->at(0, array($event)))->method('listenerFunction')
+			
 			->will($this->returnValue('something special'));
-		$anotherListener->expects($this->at(0))
-			->method('listenerFunction')
-			->with($event);
+		$anotherListener->expects($this->at(0, array($event)))
+			->method('listenerFunction');
 		$manager->dispatch($event);
 		$this->assertEquals('something special', $event->result);
 	}
@@ -270,8 +285,8 @@ class CakeEventManagerTest extends CakeTestCase {
 		$manager->attach(array($anotherListener, 'listenerFunction'), 'fake.event');
 		$event = new CakeEvent('fake.event');
 
-		$listener->expects($this->at(0))->method('listenerFunction')
-			->with($event)
+		$listener->expects($this->at(0, array($event)))->method('listenerFunction')
+			
 			->will($this->returnValue(false));
 		$anotherListener->expects($this->never())
 			->method('listenerFunction');
@@ -335,7 +350,7 @@ class CakeEventManagerTest extends CakeTestCase {
 		$expected = array('listenerFunction');
 		$this->assertEquals($expected, $listener->callStack);
 
-		$listener->expects($this->at(0))->method('secondListenerFunction')->with('data');
+		$listener->expects($this->at(0, array('data')))->method('secondListenerFunction');
 		$event = new CakeEvent('another.event', $this, array('some' => 'data'));
 		$manager->dispatch($event);
 
@@ -412,7 +427,7 @@ class CakeEventManagerTest extends CakeTestCase {
 		$listener = new CakeEventTestListener();
 
 		CakeEventManager::instance($generalManager);
-		$generalManager->expects($this->any())
+		$generalManager->expects($this->atLeastOnce())
 				->method('prioritisedListeners')
 				->with('fake.event')
 				->will($this->returnValue(array()));
@@ -441,7 +456,7 @@ class CakeEventManagerTest extends CakeTestCase {
 		$event = new CakeEvent('fake.event');
 
 		CakeEventManager::instance($generalManager);
-		$generalManager->expects($this->any())
+		$generalManager->expects($this->atLeastOnce())
 				->method('prioritisedListeners')
 				->with('fake.event')
 				->will($this->returnValue(
@@ -473,7 +488,7 @@ class CakeEventManagerTest extends CakeTestCase {
 		$event = new CakeEvent('fake.event');
 
 		CakeEventManager::instance($generalManager);
-		$generalManager->expects($this->any())
+		$generalManager->expects($this->atLeastOnce())
 				->method('prioritisedListeners')
 				->with('fake.event')
 				->will($this->returnValue(

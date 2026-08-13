@@ -527,18 +527,18 @@ class PaginatorComponentTest extends CakeTestCase {
  * @return void
  */
 	public function testPageParamCasting() {
-		$this->Controller->Post->expects($this->at(0))
+		$this->Controller->Post->expects($this->at(0, array('paginate')))
 			->method('hasMethod')
-			->with('paginate')
+			
 			->will($this->returnValue(false));
 
 		$this->Controller->Post->expects($this->at(1))
 			->method('find')
 			->will($this->returnValue(array('stuff')));
 
-		$this->Controller->Post->expects($this->at(2))
+		$this->Controller->Post->expects($this->at(2, array('paginateCount')))
 			->method('hasMethod')
-			->with('paginateCount')
+			
 			->will($this->returnValue(false));
 
 		$this->Controller->Post->expects($this->at(3))
@@ -1104,7 +1104,7 @@ class PaginatorComponentTest extends CakeTestCase {
 	public function testValidateSortInvalidDirection() {
 		$model = $this->getMock('Model');
 		$model->alias = 'model';
-		$model->expects($this->any())->method('hasField')->will($this->returnValue(true));
+		$model->method('hasField')->will($this->returnValue(true));
 
 		$options = array('sort' => 'something', 'direction' => 'boogers');
 		$result = $this->Paginator->validateSort($model, $options);
@@ -1183,7 +1183,7 @@ class PaginatorComponentTest extends CakeTestCase {
 	public function testValidateSortWhitelistFailure() {
 		$model = $this->getMock('Model');
 		$model->alias = 'model';
-		$model->expects($this->any())->method('hasField')->will($this->returnValue(true));
+		$model->method('hasField')->will($this->returnValue(true));
 
 		$options = array('sort' => 'body', 'direction' => 'asc');
 		$result = $this->Paginator->validateSort($model, $options, array('title', 'id'));
@@ -1217,14 +1217,14 @@ class PaginatorComponentTest extends CakeTestCase {
 		$model = $this->getMock('Model');
 		$model->alias = 'model';
 
-		$model->expects($this->at(0))
+		$model->expects($this->at(0, array('something')))
 			->method('hasField')
-			->with('something')
+			
 			->will($this->returnValue(false));
 
-		$model->expects($this->at(1))
+		$model->expects($this->at(1, array('something', true)))
 			->method('hasField')
-			->with('something', true)
+			
 			->will($this->returnValue(true));
 
 		$options = array('sort' => 'something', 'direction' => 'desc');
@@ -1247,9 +1247,9 @@ class PaginatorComponentTest extends CakeTestCase {
 		$model->expects($this->never())
 			->method('hasField');
 
-		$model->Child->expects($this->at(0))
+		$model->Child->expects($this->at(0, array('something')))
 			->method('hasField')
-			->with('something')
+			
 			->will($this->returnValue(true));
 
 		$options = array('sort' => 'Child.something', 'direction' => 'desc');
@@ -1265,7 +1265,7 @@ class PaginatorComponentTest extends CakeTestCase {
 	public function testValidateSortMultiple() {
 		$model = $this->getMock('Model');
 		$model->alias = 'model';
-		$model->expects($this->any())->method('hasField')->will($this->returnValue(true));
+		$model->method('hasField')->will($this->returnValue(true));
 
 		$options = array(
 			'order' => array(
@@ -1290,7 +1290,7 @@ class PaginatorComponentTest extends CakeTestCase {
 	public function testValidateSortNoSort() {
 		$model = $this->getMock('Model');
 		$model->alias = 'model';
-		$model->expects($this->any())->method('hasField')->will($this->returnValue(true));
+		$model->method('hasField')->will($this->returnValue(true));
 
 		$options = array('direction' => 'asc');
 		$result = $this->Paginator->validateSort($model, $options, array('title', 'id'));
@@ -1310,7 +1310,7 @@ class PaginatorComponentTest extends CakeTestCase {
 	public function testValidateSortInvalidAlias() {
 		$model = $this->getMock('Model');
 		$model->alias = 'Model';
-		$model->expects($this->any())->method('hasField')->will($this->returnValue(true));
+		$model->method('hasField')->will($this->returnValue(true));
 
 		$options = array('sort' => 'Derp.id');
 		$result = $this->Paginator->validateSort($model, $options);

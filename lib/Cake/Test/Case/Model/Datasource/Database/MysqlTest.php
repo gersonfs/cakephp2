@@ -1152,7 +1152,7 @@ SQL;
 
 		$this->Model = $this->getMock('Article2', array('getDataSource'));
 		$this->Model->alias = 'Article';
-		$this->Model->expects($this->any())
+		$this->Model
 			->method('getDataSource')
 			->will($this->returnValue($test));
 
@@ -1160,8 +1160,7 @@ SQL;
 		$result = $test->fields($this->Model, null, $this->Model->escapeField());
 		$this->assertEquals(array('`Article`.`id`'), $result);
 
-		$test->expects($this->at(0))->method('execute')
-			->with('SELECT `Article`.`id` FROM ' . $test->fullTableName('articles') . ' AS `Article`   WHERE 1 = 1');
+		$test->expects($this->at(0, array('SELECT `Article`.`id` FROM ' . $test->fullTableName('articles') . ' AS `Article`   WHERE 1 = 1')))->method('execute');
 
 		$result = $test->read($this->Model, array(
 			'fields' => $this->Model->escapeField(),
@@ -1176,8 +1175,7 @@ SQL;
 		$result = $test->fields($this->Model, null, $this->Model->escapeField());
 		$this->assertEquals(array('[Article].[id]'), $result);
 
-		$test->expects($this->at(0))->method('execute')
-			->with('SELECT [Article].[id] FROM ' . $test->fullTableName('articles') . ' AS [Article]   WHERE 1 = 1');
+		$test->expects($this->at(0, array('SELECT [Article].[id] FROM ' . $test->fullTableName('articles') . ' AS [Article]   WHERE 1 = 1')))->method('execute');
 		$result = $test->read($this->Model, array(
 			'fields' => $this->Model->escapeField(),
 			'conditions' => null,
@@ -1349,12 +1347,12 @@ SQL;
 		$test->config['database'] = $db;
 
 		$this->Model = $this->getMock('TestModel9', array('getDataSource'));
-		$this->Model->expects($this->any())
+		$this->Model
 			->method('getDataSource')
 			->will($this->returnValue($test));
 
 		$this->Model->TestModel8 = $this->getMock('TestModel8', array('getDataSource'));
-		$this->Model->TestModel8->expects($this->any())
+		$this->Model->TestModel8
 			->method('getDataSource')
 			->will($this->returnValue($test));
 
@@ -1365,8 +1363,7 @@ SQL;
 			"(`TestModel8`.`name` != 'larry' AND `TestModel9`.`test_model8_id` = `TestModel8`.`id`) " .
 			"LEFT JOIN $usersTable AS `User` ON (`TestModel9`.`id` = `User`.`test_id`)";
 
-		$test->expects($this->at(0))->method('execute')
-			->with($this->stringContains($search));
+		$test->expects($this->at(0, array($this->stringContains($search))))->method('execute');
 
 		$test->read($this->Model, array(
 			'joins' => array(
@@ -1392,22 +1389,20 @@ SQL;
 		$test->config['database'] = $db;
 
 		$this->Model = $this->getMock('TestModel9', array('getDataSource'));
-		$this->Model->expects($this->any())
+		$this->Model
 			->method('getDataSource')
 			->will($this->returnValue($test));
 
 		$this->Model->TestModel8 = $this->getMock('TestModel8', array('getDataSource'));
-		$this->Model->TestModel8->expects($this->any())
+		$this->Model->TestModel8
 			->method('getDataSource')
 			->will($this->returnValue($test));
 
 		$testModel8Table = $this->Model->TestModel8->getDataSource()->fullTableName($this->Model->TestModel8);
 
-		$test->expects($this->at(0))->method('execute')
-			->with($this->stringContains('`TestModel9` LEFT JOIN ' . $testModel8Table));
+		$test->expects($this->at(0, array($this->stringContains('`TestModel9` LEFT JOIN ' . $testModel8Table))))->method('execute');
 
-		$test->expects($this->at(1))->method('execute')
-			->with($this->stringContains('TestModel9` INNER JOIN ' . $testModel8Table));
+		$test->expects($this->at(1, array($this->stringContains('TestModel9` INNER JOIN ' . $testModel8Table))))->method('execute');
 
 		$test->read($this->Model, array('recursive' => 1));
 		$this->Model->belongsTo['TestModel8']['type'] = 'INNER';
@@ -3424,19 +3419,17 @@ SQL;
 		$this->Dbo->config['database'] = $db;
 
 		$this->Model = $this->getMock('TestModel', array('getDataSource'));
-		$this->Model->expects($this->any())
+		$this->Model
 			->method('getDataSource')
 			->will($this->returnValue($this->Dbo));
 
-		$this->Dbo->expects($this->at(0))->method('value')
-			->with('harry')
+		$this->Dbo->expects($this->at(0, array('harry')))->method('value')
+			
 			->will($this->returnValue("'harry'"));
 
 		$modelTable = $this->Dbo->fullTableName($this->Model);
-		$this->Dbo->expects($this->at(1))->method('execute')
-			->with('SELECT COUNT(`TestModel`.`id`) AS count FROM ' . $modelTable . ' AS `TestModel` WHERE `TestModel`.`name` = \'harry\'');
-		$this->Dbo->expects($this->at(2))->method('execute')
-			->with('SELECT COUNT(`TestModel`.`id`) AS count FROM ' . $modelTable . ' AS `TestModel` WHERE 1 = 1');
+		$this->Dbo->expects($this->at(1, array('SELECT COUNT(`TestModel`.`id`) AS count FROM ' . $modelTable . ' AS `TestModel` WHERE `TestModel`.`name` = \'harry\'')))->method('execute');
+		$this->Dbo->expects($this->at(2, array('SELECT COUNT(`TestModel`.`id`) AS count FROM ' . $modelTable . ' AS `TestModel` WHERE 1 = 1')))->method('execute');
 
 		$this->Dbo->hasAny($this->Model, array('TestModel.name' => 'harry'));
 		$this->Dbo->hasAny($this->Model, array());
@@ -4029,18 +4022,15 @@ SQL;
 
 		$this->Dbo = $this->getMock('Mysql', array('execute'), array($test->config));
 
-		$this->Dbo->expects($this->at(0))->method('execute')
-			->with("UPDATE `$db`.`articles` SET `field1` = 'value1'  WHERE 1 = 1");
+		$this->Dbo->expects($this->at(0, array("UPDATE `$db`.`articles` SET `field1` = 'value1'  WHERE 1 = 1")))->method('execute');
 
-		$this->Dbo->expects($this->at(1))->method('execute')
-			->with("UPDATE `$db`.`articles` AS `Article` LEFT JOIN `$db`.`users` AS `User` ON " .
+		$this->Dbo->expects($this->at(1, array("UPDATE `$db`.`articles` AS `Article` LEFT JOIN `$db`.`users` AS `User` ON " .
 				"(`Article`.`user_id` = `User`.`id`)" .
-				" SET `Article`.`field1` = 2  WHERE 2=2");
+				" SET `Article`.`field1` = 2  WHERE 2=2")))->method('execute');
 
-		$this->Dbo->expects($this->at(2))->method('execute')
-			->with("UPDATE `$db`.`articles` AS `Article` LEFT JOIN `$db`.`users` AS `User` ON " .
+		$this->Dbo->expects($this->at(2, array("UPDATE `$db`.`articles` AS `Article` LEFT JOIN `$db`.`users` AS `User` ON " .
 				"(`Article`.`user_id` = `User`.`id`)" .
-				" SET `Article`.`field1` = 'value'  WHERE `index` = 'val'");
+				" SET `Article`.`field1` = 'value'  WHERE `index` = 'val'")))->method('execute');
 
 		$Article = new Article();
 
@@ -4061,18 +4051,15 @@ SQL;
 
 		$this->Dbo = $this->getMock('Mysql', array('execute'), array($test->config));
 
-		$this->Dbo->expects($this->at(0))->method('execute')
-			->with("DELETE  FROM `$db`.`articles`  WHERE 1 = 1");
+		$this->Dbo->expects($this->at(0, array("DELETE  FROM `$db`.`articles`  WHERE 1 = 1")))->method('execute');
 
-		$this->Dbo->expects($this->at(1))->method('execute')
-			->with("DELETE `Article` FROM `$db`.`articles` AS `Article` LEFT JOIN `$db`.`users` AS `User` " .
+		$this->Dbo->expects($this->at(1, array("DELETE `Article` FROM `$db`.`articles` AS `Article` LEFT JOIN `$db`.`users` AS `User` " .
 				"ON (`Article`.`user_id` = `User`.`id`)" .
-				"  WHERE 1 = 1");
+				"  WHERE 1 = 1")))->method('execute');
 
-		$this->Dbo->expects($this->at(2))->method('execute')
-			->with("DELETE `Article` FROM `$db`.`articles` AS `Article` LEFT JOIN `$db`.`users` AS `User` " .
+		$this->Dbo->expects($this->at(2, array("DELETE `Article` FROM `$db`.`articles` AS `Article` LEFT JOIN `$db`.`users` AS `User` " .
 				"ON (`Article`.`user_id` = `User`.`id`)" .
-				"  WHERE 2=2");
+				"  WHERE 2=2")))->method('execute');
 		$Article = new Article();
 
 		$this->Dbo->delete($Article);
@@ -4092,11 +4079,9 @@ SQL;
 
 		$this->Dbo = $this->getMock('Mysql', array('execute'), array($test->config));
 
-		$this->Dbo->expects($this->at(0))->method('execute')
-			->with("DELETE `Article` FROM `$db`.`articles` AS `Article`   WHERE `id` = 1");
+		$this->Dbo->expects($this->at(0, array("DELETE `Article` FROM `$db`.`articles` AS `Article`   WHERE `id` = 1")))->method('execute');
 
-		$this->Dbo->expects($this->at(1))->method('execute')
-			->with("DELETE `Article` FROM `$db`.`articles` AS `Article`   WHERE NOT (`id` = 1)");
+		$this->Dbo->expects($this->at(1, array("DELETE `Article` FROM `$db`.`articles` AS `Article`   WHERE NOT (`id` = 1)")))->method('execute');
 
 		$Article = new Article();
 
@@ -4119,23 +4104,19 @@ SQL;
 
 		$this->Dbo = $this->getMock('Mysql', array('execute'), array($db->config));
 
-		$this->Dbo->expects($this->at(0))->method('execute')
-			->with("TRUNCATE TABLE `$schema`.`articles`");
+		$this->Dbo->expects($this->at(0, array("TRUNCATE TABLE `$schema`.`articles`")))->method('execute');
 		$this->Dbo->truncate($Article);
 
-		$this->Dbo->expects($this->at(0))->method('execute')
-			->with("TRUNCATE TABLE `$schema`.`articles`");
+		$this->Dbo->expects($this->at(0, array("TRUNCATE TABLE `$schema`.`articles`")))->method('execute');
 		$this->Dbo->truncate('articles');
 
 		// #2355: prevent duplicate prefix
 		$this->Dbo->config['prefix'] = 'tbl_';
 		$Article->tablePrefix = 'tbl_';
-		$this->Dbo->expects($this->at(0))->method('execute')
-			->with("TRUNCATE TABLE `$schema`.`tbl_articles`");
+		$this->Dbo->expects($this->at(0, array("TRUNCATE TABLE `$schema`.`tbl_articles`")))->method('execute');
 		$this->Dbo->truncate($Article);
 
-		$this->Dbo->expects($this->at(0))->method('execute')
-			->with("TRUNCATE TABLE `$schema`.`tbl_articles`");
+		$this->Dbo->expects($this->at(0, array("TRUNCATE TABLE `$schema`.`tbl_articles`")))->method('execute');
 		$this->Dbo->truncate('articles');
 	}
 

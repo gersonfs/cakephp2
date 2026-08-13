@@ -129,7 +129,7 @@ class TemplateTaskTest extends CakeTestCase {
 			)
 		));
 		$this->Task->initialize();
-		$this->Task->expects($this->any())->method('in')->will($this->returnValue(1));
+		$this->Task->method('in')->will($this->returnValue(1));
 
 		$result = $this->Task->generate('classes', 'test_object', array('test' => 'foo'));
 		$expected = "I got rendered\nfoo";

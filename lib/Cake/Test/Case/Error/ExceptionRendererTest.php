@@ -503,7 +503,7 @@ class ExceptionRendererTest extends CakeTestCase {
 		$ExceptionRenderer->controller->response = $this->getMock('CakeResponse', array('_sendHeader'));
 		$ExceptionRenderer->controller->response->header($headers);
 
-		$ExceptionRenderer->controller->response->expects($this->at(1))->method('_sendHeader')->with('Allow', 'POST, DELETE');
+		$ExceptionRenderer->controller->response->expects($this->at(1, array('Allow', 'POST, DELETE')))->method('_sendHeader');
 		ob_start();
 		$ExceptionRenderer->render();
 		ob_get_clean();
@@ -702,9 +702,9 @@ class ExceptionRendererTest extends CakeTestCase {
 		$ExceptionRenderer->controller = $this->getMock('Controller', array('render'));
 		$ExceptionRenderer->controller->helpers = array('Fail', 'Boom');
 		$ExceptionRenderer->controller->request = $this->getMock('CakeRequest');
-		$ExceptionRenderer->controller->expects($this->at(0))
+		$ExceptionRenderer->controller->expects($this->at(0, array('missingHelper')))
 			->method('render')
-			->with('missingHelper')
+			
 			->will($this->throwException($exception));
 
 		$response = $this->getMock('CakeResponse');
@@ -729,7 +729,7 @@ class ExceptionRendererTest extends CakeTestCase {
 
 		$ExceptionRenderer->controller = $this->getMock('Controller', array('beforeRender'));
 		$ExceptionRenderer->controller->request = $this->getMock('CakeRequest');
-		$ExceptionRenderer->controller->expects($this->any())
+		$ExceptionRenderer->controller
 			->method('beforeRender')
 			->will($this->throwException($exception));
 

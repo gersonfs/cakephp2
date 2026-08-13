@@ -90,14 +90,12 @@ class PluginTaskTest extends CakeTestCase {
 		$path = $this->Task->path . 'BakeTestPlugin';
 
 		$file = $path . DS . 'Controller' . DS . 'BakeTestPluginAppController.php';
-		$this->Task->expects($this->at(2))
-			->method('createFile')
-			->with($file, new \PHPUnit\Framework\Constraint\IsAnything());
+		$this->Task->expects($this->at(2, array($file, new \PHPUnit\Framework\Constraint\IsAnything())))
+			->method('createFile');
 
 		$file = $path . DS . 'Model' . DS . 'BakeTestPluginAppModel.php';
-		$this->Task->expects($this->at(3))
-			->method('createFile')
-			->with($file, new \PHPUnit\Framework\Constraint\IsAnything());
+		$this->Task->expects($this->at(3, array($file, new \PHPUnit\Framework\Constraint\IsAnything())))
+			->method('createFile');
 
 		$this->Task->bake('BakeTestPlugin');
 
@@ -147,12 +145,10 @@ class PluginTaskTest extends CakeTestCase {
 		$path = $this->Task->path . 'TestPlugin';
 		$file = $path . DS . 'Controller' . DS . 'TestPluginAppController.php';
 
-		$this->Task->expects($this->at(3))->method('createFile')
-			->with($file, new \PHPUnit\Framework\Constraint\IsAnything());
+		$this->Task->expects($this->at(3, array($file, new \PHPUnit\Framework\Constraint\IsAnything())))->method('createFile');
 
 		$file = $path . DS . 'Model' . DS . 'TestPluginAppModel.php';
-		$this->Task->expects($this->at(4))->method('createFile')
-			->with($file, new \PHPUnit\Framework\Constraint\IsAnything());
+		$this->Task->expects($this->at(4, array($file, new \PHPUnit\Framework\Constraint\IsAnything())))->method('createFile');
 
 		$this->Task->args = array();
 		$this->Task->execute();
@@ -174,13 +170,11 @@ class PluginTaskTest extends CakeTestCase {
 
 		$path = $this->Task->path . 'BakeTestPlugin';
 		$file = $path . DS . 'Controller' . DS . 'BakeTestPluginAppController.php';
-		$this->Task->expects($this->at(2))->method('createFile')
-			->with($file, new \PHPUnit\Framework\Constraint\IsAnything());
+		$this->Task->expects($this->at(2, array($file, new \PHPUnit\Framework\Constraint\IsAnything())))->method('createFile');
 
 		$path = $this->Task->path . 'BakeTestPlugin';
 		$file = $path . DS . 'Model' . DS . 'BakeTestPluginAppModel.php';
-		$this->Task->expects($this->at(3))->method('createFile')
-			->with($file, new \PHPUnit\Framework\Constraint\IsAnything());
+		$this->Task->expects($this->at(3, array($file, new \PHPUnit\Framework\Constraint\IsAnything())))->method('createFile');
 
 		$this->Task->args = array('BakeTestPlugin');
 

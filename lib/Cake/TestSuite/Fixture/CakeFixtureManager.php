@@ -259,6 +259,7 @@ class CakeFixtureManager {
 				$db = $this->_db;
 			}
 		}
+		$staleCreated = false;
 		if (!empty($fixture->created) && in_array($db->configKeyName, $fixture->created)) {
 			if (self::$cacheInstances) {
 				// The static cache survived across test classes, so the table
@@ -267,19 +268,40 @@ class CakeFixtureManager {
 				// table untruncated and make the following insert collide with
 				// the rows already there; truncating and treating a failure as
 				// "table is gone" does not depend on that cache.
+				//
+				// The signal is the return value, not an exception:
+				// CakeTestFixture::truncate() catches the PDOException itself
+				// and reports false. Waiting for an exception here meant a
+				// dropped table went unnoticed until insert() hit it — see
+				// SchemaShellTest::testCreateNoArgs, which drops i18n out from
+				// under the core.translate fixture.
+				$truncated = false;
 				try {
-					$fixture->truncate($db);
-					return;
+					$truncated = $fixture->truncate($db) !== false;
 				} catch (Exception $e) {
-					$fixture->created = array_diff($fixture->created, array($db->configKeyName));
 				}
+				if ($truncated) {
+					return;
+				}
+				$fixture->created = array_diff($fixture->created, array($db->configKeyName));
+				$staleCreated = true;
 			} else {
 				$fixture->truncate($db);
 				return;
 			}
 		}
 
-		$sources = (array)$db->listSources();
+		if ($staleCreated) {
+			// The cached source list still names the table that just failed to
+			// truncate, so it has to be re-read to decide between create and
+			// drop+create below.
+			$cacheSources = $db->cacheSources;
+			$db->cacheSources = false;
+			$sources = (array)$db->listSources();
+			$db->cacheSources = $cacheSources;
+		} else {
+			$sources = (array)$db->listSources();
+		}
 		$table = $db->config['prefix'] . $fixture->table;
 		$exists = in_array($table, $sources);
 

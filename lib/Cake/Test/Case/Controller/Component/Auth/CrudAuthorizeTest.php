@@ -51,7 +51,7 @@ class CrudAuthorizeTest extends CakeTestCase {
  * @return void
  */
 	protected function _mockAcl() {
-		$this->Components->expects($this->any())
+		$this->Components->expects($this->atLeastOnce())
 			->method('load')
 			->with('Acl')
 			->will($this->returnValue($this->Acl));

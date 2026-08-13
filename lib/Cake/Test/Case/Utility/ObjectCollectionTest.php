@@ -404,10 +404,10 @@ class ObjectCollectionTest extends CakeTestCase {
 		$this->Objects->setObject('TriggerMockFirst', $this->FirstGenericObject);
 		$this->Objects->setObject('TriggerMockSecond', $this->SecondGenericObject, array('priority' => 5));
 
-		$this->Objects->TriggerMockFirst->expects($this->any())
+		$this->Objects->TriggerMockFirst
 			->method('callback')
 			->will($this->returnValue('1st'));
-		$this->Objects->TriggerMockSecond->expects($this->any())
+		$this->Objects->TriggerMockSecond
 			->method('callback')
 			->will($this->returnValue('2nd'));
 
@@ -419,7 +419,7 @@ class ObjectCollectionTest extends CakeTestCase {
 		$this->assertEquals($expected, $result);
 
 		$this->Objects->setObject('TriggerMockThird', $this->ThirdGenericObject, array('priority' => 7));
-		$this->Objects->TriggerMockThird->expects($this->any())
+		$this->Objects->TriggerMockThird
 			->method('callback')
 			->will($this->returnValue('3rd'));
 

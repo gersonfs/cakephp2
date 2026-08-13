@@ -707,13 +707,11 @@ class HtmlHelperTest extends CakeTestCase {
 		$this->assertTags($result[1], $expected);
 		$this->assertEquals(2, count($result));
 
-		$this->View->expects($this->at(0))
-			->method('append')
-			->with('css', $this->matchesRegularExpression('/css_in_head.css/'));
+		$this->View->expects($this->at(0, array('css', $this->matchesRegularExpression('/css_in_head.css/'))))
+			->method('append');
 
-		$this->View->expects($this->at(1))
-			->method('append')
-			->with('css', $this->matchesRegularExpression('/more_css_in_head.css/'));
+		$this->View->expects($this->at(1, array('css', $this->matchesRegularExpression('/more_css_in_head.css/'))))
+			->method('append');
 
 		$result = $this->Html->css('css_in_head', array('inline' => false));
 		$this->assertNull($result);
@@ -939,12 +937,10 @@ class HtmlHelperTest extends CakeTestCase {
  * @return void
  */
 	public function testBufferedCssAndScriptWithIdenticalResourceName() {
-		$this->View->expects($this->at(0))
-			->method('append')
-			->with('css', $this->stringContains('test.min.css'));
-		$this->View->expects($this->at(1))
-			->method('append')
-			->with('script', $this->stringContains('test.min.js'));
+		$this->View->expects($this->at(0, array('css', $this->stringContains('test.min.css'))))
+			->method('append');
+		$this->View->expects($this->at(1, array('script', $this->stringContains('test.min.js'))))
+			->method('append');
 		$this->Html->css('test.min', array('inline' => false));
 		$this->Html->script('test.min', array('inline' => false));
 	}
@@ -1172,17 +1168,14 @@ class HtmlHelperTest extends CakeTestCase {
  * @return void
  */
 	public function testScriptWithBlocks() {
-		$this->View->expects($this->at(0))
-			->method('append')
-			->with('script', $this->matchesRegularExpression('/script_in_head.js/'));
+		$this->View->expects($this->at(0, array('script', $this->matchesRegularExpression('/script_in_head.js/'))))
+			->method('append');
 
-		$this->View->expects($this->at(1))
-			->method('append')
-			->with('script', $this->matchesRegularExpression('/bool_false.js/'));
+		$this->View->expects($this->at(1, array('script', $this->matchesRegularExpression('/bool_false.js/'))))
+			->method('append');
 
-		$this->View->expects($this->at(2))
-			->method('append')
-			->with('headScripts', $this->matchesRegularExpression('/second_script.js/'));
+		$this->View->expects($this->at(2, array('headScripts', $this->matchesRegularExpression('/second_script.js/'))))
+			->method('append');
 
 		$result = $this->Html->script('script_in_head', array('inline' => false));
 		$this->assertNull($result);
@@ -1318,13 +1311,11 @@ class HtmlHelperTest extends CakeTestCase {
 		);
 		$this->assertTags($result, $expected);
 
-		$this->View->expects($this->at(0))
-			->method('append')
-			->with('script', $this->matchesRegularExpression('/window\.foo\s\=\s2;/'));
+		$this->View->expects($this->at(0, array('script', $this->matchesRegularExpression('/window\.foo\s\=\s2;/'))))
+			->method('append');
 
-		$this->View->expects($this->at(1))
-			->method('append')
-			->with('scriptTop', $this->stringContains('alert('));
+		$this->View->expects($this->at(1, array('scriptTop', $this->stringContains('alert('))))
+			->method('append');
 
 		$result = $this->Html->scriptBlock('window.foo = 2;', array('inline' => false));
 		$this->assertNull($result);
@@ -1872,13 +1863,11 @@ class HtmlHelperTest extends CakeTestCase {
  * @return void
  */
 	public function testMetaWithBlocks() {
-		$this->View->expects($this->at(0))
-			->method('append')
-			->with('meta', $this->stringContains('ROBOTS'));
+		$this->View->expects($this->at(0, array('meta', $this->stringContains('ROBOTS'))))
+			->method('append');
 
-		$this->View->expects($this->at(1))
-			->method('append')
-			->with('metaTags', $this->stringContains('favicon.ico'));
+		$this->View->expects($this->at(1, array('metaTags', $this->stringContains('favicon.ico'))))
+			->method('append');
 
 		$result = $this->Html->meta(array('name' => 'ROBOTS', 'content' => 'ALL'), null, array('inline' => false));
 		$this->assertNull($result);

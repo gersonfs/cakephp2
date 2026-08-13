@@ -48,5 +48,9 @@ jobs:
         env:
           DB: ${{ matrix.db }}
         run: |
-          composer install --no-progress --no-suggest -o --no-ansi --no-interaction
+          # update, não install: o composer.lock não é versionado, e sem ele o
+          # install apenas avisa e resolve as dependências do mesmo jeito. Cada
+          # leg resolve as suas — o 8.3 pega o PHPUnit 12, os demais o 13, que é
+          # o que a constraint ^12.0 || ^13.0 permite.
+          composer update --no-progress -o --no-ansi --no-interaction
           composer test

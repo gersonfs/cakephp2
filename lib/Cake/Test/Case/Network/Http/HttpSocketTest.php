@@ -307,7 +307,7 @@ class HttpSocketTest extends CakeTestCase {
  * @return void
  */
 	public function testRequest() {
-		$this->Socket->expects($this->any())
+		$this->Socket
 			->method('read')
 			->will($this->returnValue(false));
 
@@ -579,7 +579,7 @@ class HttpSocketTest extends CakeTestCase {
  * @return void
  */
 	public function testGetWithSchemeAndPort() {
-		$this->Socket->expects($this->any())
+		$this->Socket
 			->method('read')
 			->will($this->returnValue(false));
 
@@ -603,7 +603,7 @@ class HttpSocketTest extends CakeTestCase {
  * @return void
  */
 	public function testRequestWithStringQuery() {
-		$this->Socket->expects($this->any())
+		$this->Socket
 			->method('read')
 			->will($this->returnValue(false));
 
@@ -643,12 +643,11 @@ class HttpSocketTest extends CakeTestCase {
 
 		$request = array('uri' => 'htpp://www.cakephp.org/');
 		$number = mt_rand(0, 9999999);
-		$this->Socket->expects($this->any())->method('connect')->will($this->returnValue(true));
+		$this->Socket->method('connect')->will($this->returnValue(true));
 		$serverResponse = "HTTP/1.x 200 OK\r\nDate: Mon, 16 Apr 2007 04:14:16 GMT\r\nServer: CakeHttp Server\r\nContent-Type: text/html\r\n\r\n<h1>Hello, your lucky number is " . $number . "</h1>";
-		$this->Socket->expects($this->at(0))->method('write')
-			->with("GET / HTTP/1.1\r\nHost: www.cakephp.org\r\nConnection: close\r\nUser-Agent: CakePHP\r\n\r\n");
+		$this->Socket->expects($this->at(0, array("GET / HTTP/1.1\r\nHost: www.cakephp.org\r\nConnection: close\r\nUser-Agent: CakePHP\r\n\r\n")))->method('write');
 
-		$this->Socket->expects($this->any())
+		$this->Socket
 			->method('read')
 			->will($this->onConsecutiveCalls($serverResponse, false));
 
@@ -665,7 +664,7 @@ class HttpSocketTest extends CakeTestCase {
 		$request = array('uri' => 'htpp://www.cakephp.org/');
 		$serverResponse = "HTTP/1.x 200 OK\r\nSet-Cookie: foo=bar\r\nDate: Mon, 16 Apr 2007 04:14:16 GMT\r\nServer: CakeHttp Server\r\nContent-Type: text/html\r\n\r\n<h1>This is a cookie test!</h1>";
 
-		$this->Socket->expects($this->any())
+		$this->Socket
 			->method('read')
 			->will($this->onConsecutiveCalls($serverResponse, false));
 
@@ -702,11 +701,11 @@ class HttpSocketTest extends CakeTestCase {
 		$http = $this->getMock('TestHttpSocket', array('read', 'write', 'connect', 'request'), array($request));
 
 		$expected = array('method' => 'GET', 'uri' => 'http://localhost:5984/_test');
-		$http->expects($this->at(0))->method('request')->with($expected);
+		$http->expects($this->at(0, array($expected)))->method('request');
 		$http->get('/_test');
 
 		$expected = array('method' => 'GET', 'uri' => 'http://localhost:5984/_test?count=4');
-		$http->expects($this->at(0))->method('request')->with($expected);
+		$http->expects($this->at(0, array($expected)))->method('request');
 		$http->get('/_test', array('count' => 4));
 	}
 
@@ -718,7 +717,7 @@ class HttpSocketTest extends CakeTestCase {
 	public function testRequestWithResource() {
 		$serverResponse = "HTTP/1.x 200 OK\r\nDate: Mon, 16 Apr 2007 04:14:16 GMT\r\nServer: CakeHttp Server\r\nContent-Type: text/html\r\n\r\n<h1>This is a test!</h1>";
 
-		$this->Socket->expects($this->any())
+		$this->Socket
 			->method('read')
 			->will($this->onConsecutiveCalls($serverResponse, false, $serverResponse, false));
 		$this->Socket->connected = true;
@@ -790,7 +789,7 @@ class HttpSocketTest extends CakeTestCase {
 	public function testRequestCustomResponse() {
 		$this->Socket->connected = true;
 		$serverResponse = "HTTP/1.x 200 OK\r\nDate: Mon, 16 Apr 2007 04:14:16 GMT\r\nServer: CakeHttp Server\r\nContent-Type: text/html\r\n\r\n<h1>This is a test!</h1>";
-		$this->Socket->expects($this->any())
+		$this->Socket
 			->method('read')
 			->will($this->onConsecutiveCalls($serverResponse, false));
 
@@ -817,17 +816,16 @@ class HttpSocketTest extends CakeTestCase {
 			->method('read')
 			->will($this->returnValue($serverResponse1));
 
-		$this->Socket->expects($this->at(3))
-			->method('write')
-			->with($this->logicalAnd(
+		$this->Socket->expects($this->at(3, array($this->logicalAnd(
 				$this->stringContains('Host: i.cmpnet.com'),
 				$this->stringContains('GET /techonline/pdf/a+b.pdf')
-			));
+			))))
+			->method('write');
 
 		$this->Socket->expects($this->at(4))
 			->method('read')
 			->will($this->returnValue($serverResponse2));
-		$this->Socket->expects($this->any())
+		$this->Socket
 			->method('read')->will($this->returnValue(false));
 
 		$response = $this->Socket->request($request);
@@ -847,7 +845,7 @@ class HttpSocketTest extends CakeTestCase {
 		$serverResponse1 = "HTTP/1.x 302 Found\r\nDate: Mon, 16 Apr 2007 04:14:16 GMT\r\nServer: CakeHttp Server\r\nContent-Type: text/html\r\nLocation: http://localhost/anotheruri\r\n\r\n";
 		$serverResponse2 = "HTTP/1.x 200 OK\r\nDate: Mon, 16 Apr 2007 04:14:16 GMT\r\nServer: CakeHttp Server\r\nContent-Type: text/html\r\n\r\n<h1>You have been redirected</h1>";
 
-		$this->Socket->expects($this->any())
+		$this->Socket
 			->method('read')
 			->will($this->onConsecutiveCalls($serverResponse1, false, $serverResponse2, false));
 
@@ -868,7 +866,7 @@ class HttpSocketTest extends CakeTestCase {
 		$serverResponse1 = "HTTP/1.x 302 Found\r\nDate: Mon, 16 Apr 2007 04:14:16 GMT\r\nServer: CakeHttp Server\r\nContent-Type: text/html\r\nLocation: http://localhost/anotheruri\r\n\r\n";
 		$serverResponse2 = "HTTP/1.x 200 OK\r\nDate: Mon, 16 Apr 2007 04:14:16 GMT\r\nServer: CakeHttp Server\r\nContent-Type: text/html\r\n\r\n<h1>You have been redirected</h1>";
 
-		$this->Socket->expects($this->any())
+		$this->Socket
 			->method('read')
 			->will($this->onConsecutiveCalls($serverResponse1, false, $serverResponse2, false));
 
@@ -889,7 +887,7 @@ class HttpSocketTest extends CakeTestCase {
 		$serverResponse1 = "HTTP/1.x 302 Found\r\nDate: Mon, 16 Apr 2007 04:14:16 GMT\r\nServer: CakeHttp Server\r\nContent-Type: text/html\r\nLocation: http://localhost/oneruri\r\n\r\n";
 		$serverResponse2 = "HTTP/1.x 302 Found\r\nDate: Mon, 16 Apr 2007 04:14:16 GMT\r\nServer: CakeHttp Server\r\nContent-Type: text/html\r\nLocation: http://localhost/anotheruri\r\n\r\n";
 
-		$this->Socket->expects($this->any())
+		$this->Socket
 			->method('read')
 			->will($this->onConsecutiveCalls($serverResponse1, false, $serverResponse2, false));
 
@@ -906,8 +904,8 @@ class HttpSocketTest extends CakeTestCase {
  */
 	public function testProxy() {
 		$this->Socket->reset();
-		$this->Socket->expects($this->any())->method('connect')->will($this->returnValue(true));
-		$this->Socket->expects($this->any())->method('read')->will($this->returnValue(false));
+		$this->Socket->method('connect')->will($this->returnValue(true));
+		$this->Socket->method('read')->will($this->returnValue(false));
 
 		$this->Socket->configProxy('proxy.server', 123);
 		$expected = "GET http://www.cakephp.org/ HTTP/1.1\r\nHost: www.cakephp.org\r\nConnection: close\r\nUser-Agent: CakePHP\r\n\r\n";
@@ -1036,33 +1034,26 @@ class HttpSocketTest extends CakeTestCase {
 	public function testGet() {
 		$this->RequestSocket->reset();
 
-		$this->RequestSocket->expects($this->at(0))
-			->method('request')
-			->with(array('method' => 'GET', 'uri' => 'http://www.google.com/'));
+		$this->RequestSocket->expects($this->at(0, array(array('method' => 'GET', 'uri' => 'http://www.google.com/'))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(1))
-			->method('request')
-			->with(array('method' => 'GET', 'uri' => 'http://www.google.com/?foo=bar'));
+		$this->RequestSocket->expects($this->at(1, array(array('method' => 'GET', 'uri' => 'http://www.google.com/?foo=bar'))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(2))
-			->method('request')
-			->with(array('method' => 'GET', 'uri' => 'http://www.google.com/?foo=bar'));
+		$this->RequestSocket->expects($this->at(2, array(array('method' => 'GET', 'uri' => 'http://www.google.com/?foo=bar'))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(3))
-			->method('request')
-			->with(array('method' => 'GET', 'uri' => 'http://www.google.com/?foo=23&foobar=42'));
+		$this->RequestSocket->expects($this->at(3, array(array('method' => 'GET', 'uri' => 'http://www.google.com/?foo=23&foobar=42'))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(4))
-			->method('request')
-			->with(array('method' => 'GET', 'uri' => 'http://www.google.com/', 'version' => '1.0'));
+		$this->RequestSocket->expects($this->at(4, array(array('method' => 'GET', 'uri' => 'http://www.google.com/', 'version' => '1.0'))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(5))
-			->method('request')
-			->with(array('method' => 'GET', 'uri' => 'https://secure.example.com/test.php?one=two'));
+		$this->RequestSocket->expects($this->at(5, array(array('method' => 'GET', 'uri' => 'https://secure.example.com/test.php?one=two'))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(6))
-			->method('request')
-			->with(array('method' => 'GET', 'uri' => 'https://example.com/oauth/access?clientid=123&redirect_uri=http%3A%2F%2Fexample.com&code=456'));
+		$this->RequestSocket->expects($this->at(6, array(array('method' => 'GET', 'uri' => 'https://example.com/oauth/access?clientid=123&redirect_uri=http%3A%2F%2Fexample.com&code=456'))))
+			->method('request');
 
 		$this->RequestSocket->get('http://www.google.com/');
 		$this->RequestSocket->get('http://www.google.com/', array('foo' => 'bar'));
@@ -1084,33 +1075,26 @@ class HttpSocketTest extends CakeTestCase {
  */
 	public function testHead() {
 		$this->RequestSocket->reset();
-		$this->RequestSocket->expects($this->at(0))
-			->method('request')
-			->with(array('method' => 'HEAD', 'uri' => 'http://www.google.com/'));
+		$this->RequestSocket->expects($this->at(0, array(array('method' => 'HEAD', 'uri' => 'http://www.google.com/'))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(1))
-			->method('request')
-			->with(array('method' => 'HEAD', 'uri' => 'http://www.google.com/?foo=bar'));
+		$this->RequestSocket->expects($this->at(1, array(array('method' => 'HEAD', 'uri' => 'http://www.google.com/?foo=bar'))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(2))
-			->method('request')
-			->with(array('method' => 'HEAD', 'uri' => 'http://www.google.com/?foo=bar'));
+		$this->RequestSocket->expects($this->at(2, array(array('method' => 'HEAD', 'uri' => 'http://www.google.com/?foo=bar'))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(3))
-			->method('request')
-			->with(array('method' => 'HEAD', 'uri' => 'http://www.google.com/?foo=23&foobar=42'));
+		$this->RequestSocket->expects($this->at(3, array(array('method' => 'HEAD', 'uri' => 'http://www.google.com/?foo=23&foobar=42'))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(4))
-			->method('request')
-			->with(array('method' => 'HEAD', 'uri' => 'http://www.google.com/', 'version' => '1.0'));
+		$this->RequestSocket->expects($this->at(4, array(array('method' => 'HEAD', 'uri' => 'http://www.google.com/', 'version' => '1.0'))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(5))
-			->method('request')
-			->with(array('method' => 'HEAD', 'uri' => 'https://secure.example.com/test.php?one=two'));
+		$this->RequestSocket->expects($this->at(5, array(array('method' => 'HEAD', 'uri' => 'https://secure.example.com/test.php?one=two'))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(6))
-			->method('request')
-			->with(array('method' => 'HEAD', 'uri' => 'https://example.com/oauth/access?clientid=123&redirect_uri=http%3A%2F%2Fexample.com&code=456'));
+		$this->RequestSocket->expects($this->at(6, array(array('method' => 'HEAD', 'uri' => 'https://example.com/oauth/access?clientid=123&redirect_uri=http%3A%2F%2Fexample.com&code=456'))))
+			->method('request');
 
 		$this->RequestSocket->head('http://www.google.com/');
 		$this->RequestSocket->head('http://www.google.com/', array('foo' => 'bar'));
@@ -1131,7 +1115,7 @@ class HttpSocketTest extends CakeTestCase {
  * @return void
  */
 	public function testAuth() {
-		$this->Socket->expects($this->any())
+		$this->Socket
 			->method('read')->will($this->returnValue(false));
 
 		$this->Socket->get('http://mark:secret@example.com/test');
@@ -1175,7 +1159,7 @@ class HttpSocketTest extends CakeTestCase {
  * @return void
  */
 	public function testConsecutiveGetResetsAuthCredentials() {
-		$this->Socket->expects($this->any())
+		$this->Socket
 			->method('read')->will($this->returnValue(false));
 
 		$this->Socket->get('http://mark:secret@example.com/test');
@@ -1206,17 +1190,14 @@ class HttpSocketTest extends CakeTestCase {
  */
 	public function testPost() {
 		$this->RequestSocket->reset();
-		$this->RequestSocket->expects($this->at(0))
-			->method('request')
-			->with(array('method' => 'POST', 'uri' => 'http://www.google.com/', 'body' => array()));
+		$this->RequestSocket->expects($this->at(0, array(array('method' => 'POST', 'uri' => 'http://www.google.com/', 'body' => array()))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(1))
-			->method('request')
-			->with(array('method' => 'POST', 'uri' => 'http://www.google.com/', 'body' => array('Foo' => 'bar')));
+		$this->RequestSocket->expects($this->at(1, array(array('method' => 'POST', 'uri' => 'http://www.google.com/', 'body' => array('Foo' => 'bar')))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(2))
-			->method('request')
-			->with(array('method' => 'POST', 'uri' => 'http://www.google.com/', 'body' => null, 'line' => 'Hey Server'));
+		$this->RequestSocket->expects($this->at(2, array(array('method' => 'POST', 'uri' => 'http://www.google.com/', 'body' => null, 'line' => 'Hey Server'))))
+			->method('request');
 
 		$this->RequestSocket->post('http://www.google.com/');
 		$this->RequestSocket->post('http://www.google.com/', array('Foo' => 'bar'));
@@ -1230,17 +1211,14 @@ class HttpSocketTest extends CakeTestCase {
  */
 	public function testPut() {
 		$this->RequestSocket->reset();
-		$this->RequestSocket->expects($this->at(0))
-			->method('request')
-			->with(array('method' => 'PUT', 'uri' => 'http://www.google.com/', 'body' => array()));
+		$this->RequestSocket->expects($this->at(0, array(array('method' => 'PUT', 'uri' => 'http://www.google.com/', 'body' => array()))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(1))
-			->method('request')
-			->with(array('method' => 'PUT', 'uri' => 'http://www.google.com/', 'body' => array('Foo' => 'bar')));
+		$this->RequestSocket->expects($this->at(1, array(array('method' => 'PUT', 'uri' => 'http://www.google.com/', 'body' => array('Foo' => 'bar')))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(2))
-			->method('request')
-			->with(array('method' => 'PUT', 'uri' => 'http://www.google.com/', 'body' => null, 'line' => 'Hey Server'));
+		$this->RequestSocket->expects($this->at(2, array(array('method' => 'PUT', 'uri' => 'http://www.google.com/', 'body' => null, 'line' => 'Hey Server'))))
+			->method('request');
 
 		$this->RequestSocket->put('http://www.google.com/');
 		$this->RequestSocket->put('http://www.google.com/', array('Foo' => 'bar'));
@@ -1254,17 +1232,14 @@ class HttpSocketTest extends CakeTestCase {
  */
 	public function testPatch() {
 		$this->RequestSocket->reset();
-		$this->RequestSocket->expects($this->at(0))
-			->method('request')
-			->with(array('method' => 'PATCH', 'uri' => 'http://www.google.com/', 'body' => array()));
+		$this->RequestSocket->expects($this->at(0, array(array('method' => 'PATCH', 'uri' => 'http://www.google.com/', 'body' => array()))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(1))
-			->method('request')
-			->with(array('method' => 'PATCH', 'uri' => 'http://www.google.com/', 'body' => array('Foo' => 'bar')));
+		$this->RequestSocket->expects($this->at(1, array(array('method' => 'PATCH', 'uri' => 'http://www.google.com/', 'body' => array('Foo' => 'bar')))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(2))
-			->method('request')
-			->with(array('method' => 'PATCH', 'uri' => 'http://www.google.com/', 'body' => null, 'line' => 'Hey Server'));
+		$this->RequestSocket->expects($this->at(2, array(array('method' => 'PATCH', 'uri' => 'http://www.google.com/', 'body' => null, 'line' => 'Hey Server'))))
+			->method('request');
 
 		$this->RequestSocket->patch('http://www.google.com/');
 		$this->RequestSocket->patch('http://www.google.com/', array('Foo' => 'bar'));
@@ -1278,17 +1253,14 @@ class HttpSocketTest extends CakeTestCase {
  */
 	public function testDelete() {
 		$this->RequestSocket->reset();
-		$this->RequestSocket->expects($this->at(0))
-			->method('request')
-			->with(array('method' => 'DELETE', 'uri' => 'http://www.google.com/', 'body' => array()));
+		$this->RequestSocket->expects($this->at(0, array(array('method' => 'DELETE', 'uri' => 'http://www.google.com/', 'body' => array()))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(1))
-			->method('request')
-			->with(array('method' => 'DELETE', 'uri' => 'http://www.google.com/', 'body' => array('Foo' => 'bar')));
+		$this->RequestSocket->expects($this->at(1, array(array('method' => 'DELETE', 'uri' => 'http://www.google.com/', 'body' => array('Foo' => 'bar')))))
+			->method('request');
 
-		$this->RequestSocket->expects($this->at(2))
-			->method('request')
-			->with(array('method' => 'DELETE', 'uri' => 'http://www.google.com/', 'body' => null, 'line' => 'Hey Server'));
+		$this->RequestSocket->expects($this->at(2, array(array('method' => 'DELETE', 'uri' => 'http://www.google.com/', 'body' => null, 'line' => 'Hey Server'))))
+			->method('request');
 
 		$this->RequestSocket->delete('http://www.google.com/');
 		$this->RequestSocket->delete('http://www.google.com/', array('Foo' => 'bar'));
@@ -1876,7 +1848,7 @@ class HttpSocketTest extends CakeTestCase {
 		$this->Socket->connected = true;
 		$serverResponse = $status . "\r\nDate: Mon, 16 Apr 2007 04:14:16 GMT\r\nServer: CakeHttp Server\r\n\r\n<h1>This is a test!</h1>";
 
-		$this->Socket->expects($this->any())
+		$this->Socket
 			->method('read')
 			->will($this->onConsecutiveCalls($serverResponse, false));
 

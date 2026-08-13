@@ -57,7 +57,7 @@ class MailTransportTest extends CakeTestCase {
 			'Date' => $date,
 			'X-add' => mb_encode_mimeheader($longNonAscii, 'utf8', 'B'),
 		));
-		$email->expects($this->any())->method('message')
+		$email->method('message')
 			->will($this->returnValue(array('First Line', 'Second Line', '.Third Line', '')));
 
 		$encoded = '=?UTF-8?B?Rm/DuCBCw6VyIELDqXogRm/DuCBCw6VyIELDqXogRm/DuCBCw6VyIELDqXog?=';

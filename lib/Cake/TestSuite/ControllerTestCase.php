@@ -258,10 +258,14 @@ abstract class ControllerTestCase extends CakeTestCase {
 		$_SERVER['REQUEST_URI'] = $url;
 		$request = $this->getMock('CakeRequest', array('_readInput'));
 
+		// A plain stub, not an expectation: the action under test is free to
+		// read the input zero or more times. expects($this->any()) used to say
+		// the same thing, but any() is hard-deprecated in PHPUnit 13 and its
+		// removal is scheduled for 14. Registering the stub directly is also
+		// what the matcher did here anyway — CakeStubBuilder::will() ends up
+		// calling _cakeSetStub(), and an any() expectation never fails.
 		if (is_string($options['data'])) {
-			$request->expects($this->any())
-				->method('_readInput')
-				->will($this->returnValue($options['data']));
+			$request->_cakeSetStub('_readInput', $this->returnValue($options['data']));
 		}
 
 		$Dispatch = $this->_createDispatcher();
