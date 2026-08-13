@@ -8,7 +8,6 @@
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Constraint\Constraint;
 use PHPUnit\Framework\Constraint\IsEqual;
-use PHPUnit\Framework\MockObject\Rule\AnyInvokedCount;
 use PHPUnit\Framework\MockObject\Rule\InvokedAtLeastCount;
 use PHPUnit\Framework\MockObject\Rule\InvokedAtLeastOnce;
 use PHPUnit\Framework\MockObject\Rule\InvokedAtMostCount;
@@ -180,8 +179,8 @@ class CakeStubBuilder {
 /**
  * Verifies this expectation against the invocations actually recorded for the
  * method. Mirrors what PHPUnit's Matcher::verify() does for real mock objects:
- * the invocation count is checked against the matcher, and — unless the
- * matcher is any()/never()/atMost() — the arguments are checked too.
+ * the invocation count is checked against the matcher, and the arguments are
+ * checked on every recorded call whenever with() declared any.
  *
  * @param array $invocations List of argument arrays, in invocation order.
  * @param bool $strictArguments When true every invocation must match the
@@ -232,11 +231,15 @@ class CakeStubBuilder {
 			}
 		}
 
-		// PHPUnit skips the parameter rule for any(), never() and atMost().
-		if ($this->_with === null || $count === 0 || $max === 0 ||
-			$this->_matcher instanceof AnyInvokedCount ||
-			$this->_matcher instanceof InvokedAtMostCount
-		) {
+		// PHPUnit applies the parameters rule to every invocation the matcher
+		// accepted, whatever the invocation count matcher is — any() and
+		// atMost() included; Matcher::invoked() runs parametersRule->apply()
+		// right after the count rule. Skipping them here silently disabled the
+		// argument check on doubles built with anyInvocation(). What does make
+		// the check vacuous is having no with() at all, or no calls to compare
+		// it against; never() is covered by the latter, since a call would have
+		// failed the count assertion above.
+		if ($this->_with === null || $count === 0) {
 			return;
 		}
 
