@@ -336,7 +336,7 @@ class ModelTaskTest extends CakeTestCase {
 		$this->Task->method('in')
 			->will($this->onConsecutiveCalls('999999', '26', 'n'));
 
-		$this->Task->expects($this->at(10))->method('out');
+		$this->Task->expects($this->at(10, array($this->stringContains('make a valid'))))->method('out');
 
 		$result = $this->Task->fieldValidation('text', array('type' => 'string', 'length' => 10, 'null' => false));
 		$expected = array('notBlank' => 'notBlank');

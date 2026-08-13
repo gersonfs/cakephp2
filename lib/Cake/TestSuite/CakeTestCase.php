@@ -1398,6 +1398,16 @@ abstract class CakeTestCase extends \PHPUnit\Framework\TestCase {
 				return $this->_index;
 			}
 
+			/**
+			 * The doubles built on CakeStubTrait never reach invokedDo():
+			 * CakeStubTrait intercepts the call itself and verifies the
+			 * expectations afterwards. CakeStubBuilder reads the expectation
+			 * through here so those argument checks are not lost.
+			 */
+			public function expectedArgs(): ?array {
+				return $this->_expectedArgs;
+			}
+
 			public function toString(): string {
 				return 'invoked at sequence index ' . $this->_index;
 			}

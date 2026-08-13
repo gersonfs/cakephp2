@@ -57,6 +57,14 @@ class CakeStubBuilder {
 		if (is_object($matcher) && method_exists($matcher, 'index')) {
 			$this->_index = $matcher->index();
 		}
+		// CakeTestCase::at() can carry the argument expectation that used to be
+		// written as ->with(...), because PHPUnit 13 allows only one with() per
+		// doubled method. On a generated mock the matcher checks those itself,
+		// in invokedDo(); this stub never gets there, so it has to pick them up.
+		// An explicit with() later on still overrides them.
+		if (is_object($matcher) && method_exists($matcher, 'expectedArgs')) {
+			$this->_with = $matcher->expectedArgs();
+		}
 	}
 
 /**
