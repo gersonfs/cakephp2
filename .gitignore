@@ -8,6 +8,10 @@
 /dist
 /tags
 *.mo
+# Biblioteca, não aplicação: quem consome resolve as dependências no próprio
+# lock. Versionar o daqui só fixaria uma versão do PHPUnit para todos os legs
+# do CI, e a 13 não instala em PHP 8.3.
+/composer.lock
 
 # IDE and editor specific files #
 #################################
