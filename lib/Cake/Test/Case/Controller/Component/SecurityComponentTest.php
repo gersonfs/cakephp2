@@ -165,7 +165,7 @@ class SecurityComponentTest extends CakeTestCase {
 
 		$request = $this->getMock('CakeRequest', array('here'), array('posts/index', false));
 		$request->addParams(array('controller' => 'posts', 'action' => 'index'));
-		$request->expects($this->any())
+		$request->expects($this->anyInvocation())
 			->method('here')
 			->will($this->returnValue('/posts/index'));
 

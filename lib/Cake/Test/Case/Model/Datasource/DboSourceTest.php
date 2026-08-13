@@ -1420,7 +1420,7 @@ class DboSourceTest extends CakeTestCase {
 	public function testLastError() {
 		$class = $this->isPHP81() ? 'PDOStatementFake' : 'PDOStatement';
 		$stmt = $this->getMock($class, array('errorInfo'));
-		$stmt->expects($this->any())
+		$stmt
 			->method('errorInfo')
 			->will($this->returnValue(array('', 'something', 'bad')));
 
@@ -1478,10 +1478,10 @@ class DboSourceTest extends CakeTestCase {
 		$db->nestedSupport = true;
 
 		$conn->expects($this->at(0))->method('beginTransaction')->will($this->returnValue(true));
-		$conn->expects($this->at(1))->method('exec')->with($this->equalTo('SAVEPOINT LEVEL1'))->will($this->returnValue(true));
-		$conn->expects($this->at(2))->method('exec')->with($this->equalTo('RELEASE SAVEPOINT LEVEL1'))->will($this->returnValue(true));
-		$conn->expects($this->at(3))->method('exec')->with($this->equalTo('SAVEPOINT LEVEL1'))->will($this->returnValue(true));
-		$conn->expects($this->at(4))->method('exec')->with($this->equalTo('ROLLBACK TO SAVEPOINT LEVEL1'))->will($this->returnValue(true));
+		$conn->expects($this->at(1, array($this->equalTo('SAVEPOINT LEVEL1'))))->method('exec')->will($this->returnValue(true));
+		$conn->expects($this->at(2, array($this->equalTo('RELEASE SAVEPOINT LEVEL1'))))->method('exec')->will($this->returnValue(true));
+		$conn->expects($this->at(3, array($this->equalTo('SAVEPOINT LEVEL1'))))->method('exec')->will($this->returnValue(true));
+		$conn->expects($this->at(4, array($this->equalTo('ROLLBACK TO SAVEPOINT LEVEL1'))))->method('exec')->will($this->returnValue(true));
 		$conn->expects($this->at(5))->method('commit')->will($this->returnValue(true));
 
 		$this->_runTransactions($db);
@@ -1549,7 +1549,7 @@ class DboSourceTest extends CakeTestCase {
  */
 	public function testBuildStatementDefaults() {
 		$conn = $this->getMock('MockPDO', array('quote'));
-		$conn->expects($this->any())
+		$conn
 			->method('quote')
 			->will($this->returnArgument(0));
 		$db = new DboTestSource();
@@ -1577,7 +1577,7 @@ class DboSourceTest extends CakeTestCase {
  */
 	public function testBuildStatementWithHaving() {
 		$conn = $this->getMock('MockPDO', array('quote'));
-		$conn->expects($this->any())
+		$conn
 			->method('quote')
 			->will($this->returnArgument(0));
 		$db = new DboTestSource();
@@ -1606,7 +1606,7 @@ class DboSourceTest extends CakeTestCase {
  */
 	public function testBuildStatementWithLockingHint() {
 		$conn = $this->getMock('MockPDO', array('quote'));
-		$conn->expects($this->any())
+		$conn
 			->method('quote')
 			->will($this->returnArgument(0));
 		$db = new DboTestSource();
@@ -1669,7 +1669,7 @@ class DboSourceTest extends CakeTestCase {
 	#[\PHPUnit\Framework\Attributes\DataProvider('joinStatements')]
 	public function testBuildJoinStatement($join, $expected) {
 		$db = $this->getMock('DboTestSource', array('getSchemaName'));
-		$db->expects($this->any())
+		$db
 			->method('getSchemaName')
 			->will($this->returnValue('cakephp'));
 		$result = $db->buildJoinStatement($join);
@@ -2061,8 +2061,8 @@ class DboSourceTest extends CakeTestCase {
 
 		$Author = new Author();
 		$Post = $this->getMock('Post', array('afterFind'), array(), '', true);
-		$Post->expects($this->at(0))->method('afterFind')->with(array(array('Post' => $expected['Post'][0])), $this->isFalse())->will($this->returnArgument(0));
-		$Post->expects($this->at(1))->method('afterFind')->with(array(array('Post' => $expected['Post'][1])), $this->isFalse())->will($this->returnArgument(0));
+		$Post->expects($this->at(0, array(array(array('Post' => $expected['Post'][0])), $this->isFalse())))->method('afterFind')->will($this->returnArgument(0));
+		$Post->expects($this->at(1, array(array(array('Post' => $expected['Post'][1])), $this->isFalse())))->method('afterFind')->will($this->returnArgument(0));
 
 		$Author->bindModel(array('hasMany' => array('Post' => array('limit' => 2, 'order' => 'Post.id'))));
 		$Author->Post = $Post;
@@ -2258,7 +2258,7 @@ class DboSourceTest extends CakeTestCase {
 		$db = $this->getMock('DboTestSource', array('connect', '_execute', 'execute', 'describ'));
 
 		$Test = $this->getMock('Test', array('getDataSource'));
-		$Test->expects($this->any())
+		$Test
 			->method('getDataSource')
 			->will($this->returnValue($db));
 

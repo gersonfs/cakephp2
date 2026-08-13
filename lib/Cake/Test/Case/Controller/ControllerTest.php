@@ -858,8 +858,7 @@ class ControllerTest extends CakeTestCase {
 		$Controller->response->expects($this->once())->method('header')
 			->with('Location', 'http://example.com/test/2');
 
-		$Controller->response->expects($this->at(1))->method('statusCode')
-			->with(302);
+		$Controller->response->expects($this->at(1, array(302)))->method('statusCode');
 
 		$Controller->expects($this->never())->method('_stop');
 		$Controller->redirect('https://cakephp.org', 301);
@@ -902,9 +901,8 @@ class ControllerTest extends CakeTestCase {
 				'exit' => true
 			)));
 
-		$Controller->response->expects($this->at(0))
-			->method('header')
-			->with('Location', 'http://example.org');
+		$Controller->response->expects($this->at(0, array('Location', 'http://example.org')))
+			->method('header');
 
 		$Controller->expects($this->once())->method('_stop');
 		$Controller->redirect('https://cakephp.org');
@@ -1010,7 +1008,7 @@ class ControllerTest extends CakeTestCase {
 	public function testReferer() {
 		$request = $this->getMock('CakeRequest');
 
-		$request->expects($this->any())->method('referer')
+		$request->expects($this->atLeastOnce())->method('referer')
 			->with(true)
 			->will($this->returnValue('/posts/index'));
 
@@ -1024,7 +1022,7 @@ class ControllerTest extends CakeTestCase {
 
 		$request = $this->getMock('CakeRequest');
 
-		$request->expects($this->any())->method('referer')
+		$request->expects($this->atLeastOnce())->method('referer')
 			->with(false)
 			->will($this->returnValue('http://localhost/posts/index'));
 
@@ -1047,7 +1045,7 @@ class ControllerTest extends CakeTestCase {
 	public function testRefererSlash() {
 		$request = $this->getMock('CakeRequest', array('referer'));
 		$request->base = '/base';
-		$request->expects($this->any())
+		$request->expects($this->anyInvocation())
 			->method('referer')
 			->will($this->returnValue('/'));
 		Router::setRequestInfo($request);
@@ -1232,8 +1230,8 @@ class ControllerTest extends CakeTestCase {
 	public function testControllerHttpCodes() {
 		$response = $this->getMock('CakeResponse', array('httpCodes'));
 		$Controller = new Controller(null, $response);
-		$Controller->response->expects($this->at(0))->method('httpCodes')->with(null);
-		$Controller->response->expects($this->at(1))->method('httpCodes')->with(100);
+		$Controller->response->expects($this->at(0, array(null)))->method('httpCodes');
+		$Controller->response->expects($this->at(1, array(100)))->method('httpCodes');
 		$Controller->httpCodes();
 		$Controller->httpCodes(100);
 	}
@@ -1247,24 +1245,18 @@ class ControllerTest extends CakeTestCase {
 		$Controller = $this->getMock('Controller', array('getEventManager'));
 
 		$eventManager = $this->getMock('CakeEventManager');
-		$eventManager->expects($this->at(0))->method('dispatch')
-			->with(
-				$this->logicalAnd(
+		$eventManager->expects($this->at(0, array($this->logicalAnd(
 					$this->isInstanceOf('CakeEvent'),
 					$this->callback(function (\CakeEvent $subject) use($Controller) {
 						return $subject->name() == 'Controller.initialize' && $subject->subject() == $Controller;
 					}),
-				)
-			);
-		$eventManager->expects($this->at(1))->method('dispatch')
-			->with(
-				$this->logicalAnd(
+				))))->method('dispatch');
+		$eventManager->expects($this->at(1, array($this->logicalAnd(
 					$this->isInstanceOf('CakeEvent'),
 					$this->callback(function (\CakeEvent $subject) use($Controller) {
 						return $subject->name() == 'Controller.startup' && $subject->subject() == $Controller;
 					}),
-				)
-			);
+				))))->method('dispatch');
 		$Controller->expects($this->exactly(2))->method('getEventManager')
 			->will($this->returnValue($eventManager));
 		$Controller->startupProcess();

@@ -462,7 +462,7 @@ class SchemaShellTest extends CakeTestCase {
 		);
 		$this->Shell->args = array('i18n');
 		$this->Shell->startup();
-		$this->Shell->expects($this->any())->method('in')->will($this->returnValue('y'));
+		$this->Shell->method('in')->will($this->returnValue('y'));
 		$this->Shell->create();
 
 		$db = ConnectionManager::getDataSource('test');
@@ -493,7 +493,7 @@ class SchemaShellTest extends CakeTestCase {
 		);
 		$this->Shell->args = array('I18n', 'i18n');
 		$this->Shell->startup();
-		$this->Shell->expects($this->any())->method('in')->will($this->returnValue('y'));
+		$this->Shell->method('in')->will($this->returnValue('y'));
 		$this->Shell->create();
 
 		$db = ConnectionManager::getDataSource('test');
@@ -523,7 +523,7 @@ class SchemaShellTest extends CakeTestCase {
 		);
 		$this->Shell->args = array('SchemaShellTest', 'articles');
 		$this->Shell->startup();
-		$this->Shell->expects($this->any())
+		$this->Shell
 			->method('in')
 			->will($this->returnValue('y'));
 		$this->Shell->expects($this->once())
@@ -551,7 +551,7 @@ class SchemaShellTest extends CakeTestCase {
 		);
 		$this->Shell->args = array('SchemaShellTest', 'newone');
 		$this->Shell->startup();
-		$this->Shell->expects($this->any())
+		$this->Shell
 			->method('in')
 			->will($this->returnValue('y'));
 		$this->Shell->expects($this->once())
@@ -688,7 +688,7 @@ class SchemaShellTest extends CakeTestCase {
 		);
 		$this->Shell->args = array('TestPlugin.TestPluginApp');
 		$this->Shell->startup();
-		$this->Shell->expects($this->any())->method('in')->will($this->returnValue('y'));
+		$this->Shell->method('in')->will($this->returnValue('y'));
 		$this->Shell->create();
 
 		$db = ConnectionManager::getDataSource('test');

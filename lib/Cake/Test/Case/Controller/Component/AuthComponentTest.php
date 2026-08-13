@@ -1312,9 +1312,8 @@ class AuthComponentTest extends CakeTestCase {
 		Router::setRequestInfo($this->Auth->request);
 
 		$this->Controller->response = $this->getMock('CakeResponse', array('_sendHeader'));
-		$this->Controller->response->expects($this->at(0))
-			->method('_sendHeader')
-			->with('HTTP/1.1 403 Forbidden', null);
+		$this->Controller->response->expects($this->at(0, array('HTTP/1.1 403 Forbidden', null)))
+			->method('_sendHeader');
 		$this->Auth->initialize($this->Controller);
 
 		ob_start();
@@ -1345,9 +1344,8 @@ class AuthComponentTest extends CakeTestCase {
 		Router::setRequestInfo($this->Auth->request);
 
 		$this->Controller->response = $this->getMock('CakeResponse', array('_sendHeader'));
-		$this->Controller->response->expects($this->at(0))
-			->method('_sendHeader')
-			->with('HTTP/1.1 403 Forbidden', null);
+		$this->Controller->response->expects($this->at(0, array('HTTP/1.1 403 Forbidden', null)))
+			->method('_sendHeader');
 		$this->Auth->initialize($this->Controller);
 
 		$this->Auth->startup($this->Controller);

@@ -226,20 +226,20 @@ class CakeResponseTest extends CakeTestCase {
 		$response->body('the response body');
 		$response->expects($this->once())->method('_sendContent')->with('the response body');
 		$response->expects($this->at(0))->method('_setCookies');
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('HTTP/1.1 200 OK');
-		$response->expects($this->at(2))
-			->method('_sendHeader')->with('Content-Language', 'es');
-		$response->expects($this->at(3))
-			->method('_sendHeader')->with('WWW-Authenticate', 'Negotiate');
-		$response->expects($this->at(4))
-			->method('_sendHeader')->with('Access-Control-Allow-Origin', 'domain1');
-		$response->expects($this->at(5))
-			->method('_sendHeader')->with('Access-Control-Allow-Origin', 'domain2');
-		$response->expects($this->at(6))
-			->method('_sendHeader')->with('Content-Length', 17);
-		$response->expects($this->at(7))
-			->method('_sendHeader')->with('Content-Type', 'text/html; charset=UTF-8');
+		$response->expects($this->at(1, array('HTTP/1.1 200 OK')))
+			->method('_sendHeader');
+		$response->expects($this->at(2, array('Content-Language', 'es')))
+			->method('_sendHeader');
+		$response->expects($this->at(3, array('WWW-Authenticate', 'Negotiate')))
+			->method('_sendHeader');
+		$response->expects($this->at(4, array('Access-Control-Allow-Origin', 'domain1')))
+			->method('_sendHeader');
+		$response->expects($this->at(5, array('Access-Control-Allow-Origin', 'domain2')))
+			->method('_sendHeader');
+		$response->expects($this->at(6, array('Content-Length', 17)))
+			->method('_sendHeader');
+		$response->expects($this->at(7, array('Content-Type', 'text/html; charset=UTF-8')))
+			->method('_sendHeader');
 		$response->send();
 	}
 
@@ -270,12 +270,12 @@ class CakeResponseTest extends CakeTestCase {
 		$response->body('the response body');
 		$response->expects($this->once())->method('_sendContent')->with('the response body');
 		$response->expects($this->at(0))->method('_setCookies');
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('HTTP/1.1 200 OK');
-		$response->expects($this->at(2))
-			->method('_sendHeader')->with('Content-Length', 17);
-		$response->expects($this->at(3))
-			->method('_sendHeader')->with('Content-Type', $expected);
+		$response->expects($this->at(1, array('HTTP/1.1 200 OK')))
+			->method('_sendHeader');
+		$response->expects($this->at(2, array('Content-Length', 17)))
+			->method('_sendHeader');
+		$response->expects($this->at(3, array('Content-Type', $expected)))
+			->method('_sendHeader');
 		$response->send();
 	}
 
@@ -292,12 +292,12 @@ class CakeResponseTest extends CakeTestCase {
 		$response->body('var $foo = "bar";');
 		$response->expects($this->once())->method('_sendContent')->with('var $foo = "bar";');
 		$response->expects($this->at(0))->method('_setCookies');
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('HTTP/1.1 200 OK');
-		$response->expects($this->at(2))
-			->method('_sendHeader')->with('Content-Length', 17);
-		$response->expects($this->at(3))
-			->method('_sendHeader')->with('Content-Type', 'application/javascript');
+		$response->expects($this->at(1, array('HTTP/1.1 200 OK')))
+			->method('_sendHeader');
+		$response->expects($this->at(2, array('Content-Length', 17)))
+			->method('_sendHeader');
+		$response->expects($this->at(3, array('Content-Type', 'application/javascript')))
+			->method('_sendHeader');
 		$response->send();
 	}
 
@@ -310,12 +310,12 @@ class CakeResponseTest extends CakeTestCase {
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent', '_setCookies'));
 		$response->header('Location', 'http://www.example.com');
 		$response->expects($this->at(0))->method('_setCookies');
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('HTTP/1.1 302 Found');
-		$response->expects($this->at(2))
-			->method('_sendHeader')->with('Location', 'http://www.example.com');
-		$response->expects($this->at(3))
-			->method('_sendHeader')->with('Content-Type', 'text/html; charset=UTF-8');
+		$response->expects($this->at(1, array('HTTP/1.1 302 Found')))
+			->method('_sendHeader');
+		$response->expects($this->at(2, array('Location', 'http://www.example.com')))
+			->method('_sendHeader');
+		$response->expects($this->at(3, array('Content-Type', 'text/html; charset=UTF-8')))
+			->method('_sendHeader');
 		$response->send();
 	}
 
@@ -531,24 +531,24 @@ class CakeResponseTest extends CakeTestCase {
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
 		$response->body('the response body');
 		$response->expects($this->once())->method('_sendContent')->with('the response body');
-		$response->expects($this->at(0))
-			->method('_sendHeader')->with('HTTP/1.1 200 OK');
-		$response->expects($this->at(2))
-			->method('_sendHeader')->with('Content-Type', 'text/html; charset=UTF-8');
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Content-Length', strlen('the response body'));
+		$response->expects($this->at(0, array('HTTP/1.1 200 OK')))
+			->method('_sendHeader');
+		$response->expects($this->at(2, array('Content-Type', 'text/html; charset=UTF-8')))
+			->method('_sendHeader');
+		$response->expects($this->at(1, array('Content-Length', strlen('the response body'))))
+			->method('_sendHeader');
 		$response->send();
 
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
 		$body = '長い長い長いSubjectの場合はfoldingするのが正しいんだけどいったいどうなるんだろう？';
 		$response->body($body);
 		$response->expects($this->once())->method('_sendContent')->with($body);
-		$response->expects($this->at(0))
-			->method('_sendHeader')->with('HTTP/1.1 200 OK');
-		$response->expects($this->at(2))
-			->method('_sendHeader')->with('Content-Type', 'text/html; charset=UTF-8');
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Content-Length', 116);
+		$response->expects($this->at(0, array('HTTP/1.1 200 OK')))
+			->method('_sendHeader');
+		$response->expects($this->at(2, array('Content-Type', 'text/html; charset=UTF-8')))
+			->method('_sendHeader');
+		$response->expects($this->at(1, array('Content-Length', 116)))
+			->method('_sendHeader');
 		$response->send();
 
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent', 'outputCompressed'));
@@ -565,8 +565,8 @@ class CakeResponseTest extends CakeTestCase {
 		$response->header('Content-Length', 1);
 		$response->expects($this->never())->method('outputCompressed');
 		$response->expects($this->once())->method('_sendContent')->with($body);
-		$response->expects($this->at(1))
-				->method('_sendHeader')->with('Content-Length', 1);
+		$response->expects($this->at(1, array('Content-Length', 1)))
+				->method('_sendHeader');
 		$response->send();
 
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
@@ -585,12 +585,12 @@ class CakeResponseTest extends CakeTestCase {
 		$body = '長い長い長いSubjectの場合はfoldingするのが正しいんだけどいったいどうなるんだろう？';
 		$response->body($body);
 		$response->expects($this->once())->method('_sendContent')->with($body);
-		$response->expects($this->at(0))
-			->method('_sendHeader')->with('HTTP/1.1 200 OK');
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Content-Length', strlen($goofyOutput) + 116);
-		$response->expects($this->at(2))
-			->method('_sendHeader')->with('Content-Type', 'text/html; charset=UTF-8');
+		$response->expects($this->at(0, array('HTTP/1.1 200 OK')))
+			->method('_sendHeader');
+		$response->expects($this->at(1, array('Content-Length', strlen($goofyOutput) + 116)))
+			->method('_sendHeader');
+		$response->expects($this->at(2, array('Content-Type', 'text/html; charset=UTF-8')))
+			->method('_sendHeader');
 		$response->send();
 		ob_end_clean();
 	}
@@ -604,8 +604,8 @@ class CakeResponseTest extends CakeTestCase {
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
 		$response->protocol('HTTP/1.0');
 		$this->assertEquals('HTTP/1.0', $response->protocol());
-		$response->expects($this->at(0))
-			->method('_sendHeader')->with('HTTP/1.0 200 OK');
+		$response->expects($this->at(0, array('HTTP/1.0 200 OK')))
+			->method('_sendHeader');
 		$response->send();
 	}
 
@@ -618,8 +618,8 @@ class CakeResponseTest extends CakeTestCase {
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
 		$response->length(100);
 		$this->assertEquals(100, $response->length());
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Content-Length', 100);
+		$response->expects($this->at(1, array('Content-Length', 100)))
+			->method('_sendHeader');
 		$response->send();
 
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
@@ -670,24 +670,24 @@ class CakeResponseTest extends CakeTestCase {
 		$response->expires($now);
 		$now->setTimeZone(new DateTimeZone('UTC'));
 		$this->assertEquals($now->format('D, j M Y H:i:s') . ' GMT', $response->expires());
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Expires', $now->format('D, j M Y H:i:s') . ' GMT');
+		$response->expects($this->at(1, array('Expires', $now->format('D, j M Y H:i:s') . ' GMT')))
+			->method('_sendHeader');
 		$response->send();
 
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
 		$now = time();
 		$response->expires($now);
 		$this->assertEquals(gmdate('D, j M Y H:i:s', $now) . ' GMT', $response->expires());
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Expires', gmdate('D, j M Y H:i:s', $now) . ' GMT');
+		$response->expects($this->at(1, array('Expires', gmdate('D, j M Y H:i:s', $now) . ' GMT')))
+			->method('_sendHeader');
 		$response->send();
 
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
 		$time = new DateTime('+1 day', new DateTimeZone('UTC'));
 		$response->expires('+1 day');
 		$this->assertEquals($time->format('D, j M Y H:i:s') . ' GMT', $response->expires());
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Expires', $time->format('D, j M Y H:i:s') . ' GMT');
+		$response->expects($this->at(1, array('Expires', $time->format('D, j M Y H:i:s') . ' GMT')))
+			->method('_sendHeader');
 		$response->send();
 	}
 
@@ -702,24 +702,24 @@ class CakeResponseTest extends CakeTestCase {
 		$response->modified($now);
 		$now->setTimeZone(new DateTimeZone('UTC'));
 		$this->assertEquals($now->format('D, j M Y H:i:s') . ' GMT', $response->modified());
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Last-Modified', $now->format('D, j M Y H:i:s') . ' GMT');
+		$response->expects($this->at(1, array('Last-Modified', $now->format('D, j M Y H:i:s') . ' GMT')))
+			->method('_sendHeader');
 		$response->send();
 
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
 		$now = time();
 		$response->modified($now);
 		$this->assertEquals(gmdate('D, j M Y H:i:s', $now) . ' GMT', $response->modified());
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Last-Modified', gmdate('D, j M Y H:i:s', $now) . ' GMT');
+		$response->expects($this->at(1, array('Last-Modified', gmdate('D, j M Y H:i:s', $now) . ' GMT')))
+			->method('_sendHeader');
 		$response->send();
 
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
 		$time = new DateTime('+1 day', new DateTimeZone('UTC'));
 		$response->modified('+1 day');
 		$this->assertEquals($time->format('D, j M Y H:i:s') . ' GMT', $response->modified());
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Last-Modified', $time->format('D, j M Y H:i:s') . ' GMT');
+		$response->expects($this->at(1, array('Last-Modified', $time->format('D, j M Y H:i:s') . ' GMT')))
+			->method('_sendHeader');
 		$response->send();
 	}
 
@@ -734,16 +734,16 @@ class CakeResponseTest extends CakeTestCase {
 		$response->sharable(true);
 		$headers = $response->header();
 		$this->assertEquals('public', $headers['Cache-Control']);
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Cache-Control', 'public');
+		$response->expects($this->at(1, array('Cache-Control', 'public')))
+			->method('_sendHeader');
 		$response->send();
 
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
 		$response->sharable(false);
 		$headers = $response->header();
 		$this->assertEquals('private', $headers['Cache-Control']);
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Cache-Control', 'private');
+		$response->expects($this->at(1, array('Cache-Control', 'private')))
+			->method('_sendHeader');
 		$response->send();
 
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
@@ -753,8 +753,8 @@ class CakeResponseTest extends CakeTestCase {
 		$response->sharable(false);
 		$headers = $response->header();
 		$this->assertEquals('private', $headers['Cache-Control']);
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Cache-Control', 'private');
+		$response->expects($this->at(1, array('Cache-Control', 'private')))
+			->method('_sendHeader');
 		$response->send();
 		$this->assertFalse($response->sharable());
 		$response->sharable(true);
@@ -784,8 +784,8 @@ class CakeResponseTest extends CakeTestCase {
 		$this->assertEquals(3600, $response->maxAge());
 		$headers = $response->header();
 		$this->assertEquals('max-age=3600', $headers['Cache-Control']);
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Cache-Control', 'max-age=3600');
+		$response->expects($this->at(1, array('Cache-Control', 'max-age=3600')))
+			->method('_sendHeader');
 		$response->send();
 
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
@@ -793,8 +793,8 @@ class CakeResponseTest extends CakeTestCase {
 		$response->sharable(false);
 		$headers = $response->header();
 		$this->assertEquals('max-age=3600, private', $headers['Cache-Control']);
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Cache-Control', 'max-age=3600, private');
+		$response->expects($this->at(1, array('Cache-Control', 'max-age=3600, private')))
+			->method('_sendHeader');
 		$response->send();
 	}
 
@@ -810,8 +810,8 @@ class CakeResponseTest extends CakeTestCase {
 		$this->assertEquals(3600, $response->sharedMaxAge());
 		$headers = $response->header();
 		$this->assertEquals('s-maxage=3600', $headers['Cache-Control']);
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Cache-Control', 's-maxage=3600');
+		$response->expects($this->at(1, array('Cache-Control', 's-maxage=3600')))
+			->method('_sendHeader');
 		$response->send();
 
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
@@ -819,8 +819,8 @@ class CakeResponseTest extends CakeTestCase {
 		$response->sharable(true);
 		$headers = $response->header();
 		$this->assertEquals('s-maxage=3600, public', $headers['Cache-Control']);
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Cache-Control', 's-maxage=3600, public');
+		$response->expects($this->at(1, array('Cache-Control', 's-maxage=3600, public')))
+			->method('_sendHeader');
 		$response->send();
 	}
 
@@ -836,8 +836,8 @@ class CakeResponseTest extends CakeTestCase {
 		$this->assertTrue($response->mustRevalidate());
 		$headers = $response->header();
 		$this->assertEquals('must-revalidate', $headers['Cache-Control']);
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Cache-Control', 'must-revalidate');
+		$response->expects($this->at(1, array('Cache-Control', 'must-revalidate')))
+			->method('_sendHeader');
 		$response->send();
 		$response->mustRevalidate(false);
 		$this->assertFalse($response->mustRevalidate());
@@ -847,8 +847,8 @@ class CakeResponseTest extends CakeTestCase {
 		$response->mustRevalidate(true);
 		$headers = $response->header();
 		$this->assertEquals('s-maxage=3600, must-revalidate', $headers['Cache-Control']);
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Cache-Control', 's-maxage=3600, must-revalidate');
+		$response->expects($this->at(1, array('Cache-Control', 's-maxage=3600, must-revalidate')))
+			->method('_sendHeader');
 		$response->send();
 	}
 
@@ -861,14 +861,14 @@ class CakeResponseTest extends CakeTestCase {
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
 		$response->vary('Accept-encoding');
 		$this->assertEquals(array('Accept-encoding'), $response->vary());
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Vary', 'Accept-encoding');
+		$response->expects($this->at(1, array('Vary', 'Accept-encoding')))
+			->method('_sendHeader');
 		$response->send();
 
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
 		$response->vary(array('Accept-language', 'Accept-encoding'));
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Vary', 'Accept-language, Accept-encoding');
+		$response->expects($this->at(1, array('Vary', 'Accept-language, Accept-encoding')))
+			->method('_sendHeader');
 		$response->send();
 		$this->assertEquals(array('Accept-language', 'Accept-encoding'), $response->vary());
 	}
@@ -882,15 +882,15 @@ class CakeResponseTest extends CakeTestCase {
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
 		$response->etag('something');
 		$this->assertEquals('"something"', $response->etag());
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Etag', '"something"');
+		$response->expects($this->at(1, array('Etag', '"something"')))
+			->method('_sendHeader');
 		$response->send();
 
 		$response = $this->getMock('CakeResponse', array('_sendHeader', '_sendContent'));
 		$response->etag('something', true);
 		$this->assertEquals('W/"something"', $response->etag());
-		$response->expects($this->at(1))
-			->method('_sendHeader')->with('Etag', 'W/"something"');
+		$response->expects($this->at(1, array('Etag', 'W/"something"')))
+			->method('_sendHeader');
 		$response->send();
 	}
 
@@ -1115,14 +1115,12 @@ class CakeResponseTest extends CakeTestCase {
 
 		$i = 1;
 		if ($expectedMethods) {
-			$response->expects($this->at($i++))
-				->method('header')
-				->with('Access-Control-Allow-Methods', $expectedMethods ? $expectedMethods : $this->anything());
+			$response->expects($this->at($i++, array('Access-Control-Allow-Methods', $expectedMethods ? $expectedMethods : $this->anything())))
+				->method('header');
 		}
 		if ($expectedHeaders) {
-			$response->expects($this->at($i++))
-				->method('header')
-				->with('Access-Control-Allow-Headers', $expectedHeaders ? $expectedHeaders : $this->anything());
+			$response->expects($this->at($i++, array('Access-Control-Allow-Headers', $expectedHeaders ? $expectedHeaders : $this->anything())))
+				->method('header');
 		}
 
 		$response->cors($request, $domains, $methods, $headers);
@@ -1239,13 +1237,11 @@ class CakeResponseTest extends CakeTestCase {
 			->with('css')
 			->will($this->returnArgument(0));
 
-		$response->expects($this->at(1))
-			->method('header')
-			->with('Accept-Ranges', 'bytes');
+		$response->expects($this->at(1, array('Accept-Ranges', 'bytes')))
+			->method('header');
 
-		$response->expects($this->at(2))
-			->method('header')
-			->with('Content-Length', 38);
+		$response->expects($this->at(2, array('Content-Length', 38)))
+			->method('header');
 
 		$response->expects($this->once())->method('_clearBuffer');
 		$response->expects($this->once())->method('_flushBuffer');
@@ -1292,17 +1288,14 @@ class CakeResponseTest extends CakeTestCase {
 			->method('download')
 			->with('no_section.ini');
 
-		$response->expects($this->at(2))
-			->method('header')
-			->with('Content-Transfer-Encoding', 'binary');
+		$response->expects($this->at(2, array('Content-Transfer-Encoding', 'binary')))
+			->method('header');
 
-		$response->expects($this->at(3))
-			->method('header')
-			->with('Accept-Ranges', 'bytes');
+		$response->expects($this->at(3, array('Accept-Ranges', 'bytes')))
+			->method('header');
 
-		$response->expects($this->at(4))
-			->method('header')
-			->with('Content-Length', 35);
+		$response->expects($this->at(4, array('Content-Length', 35)))
+			->method('header');
 
 		$response->expects($this->once())->method('_clearBuffer');
 		$response->expects($this->once())->method('_flushBuffer');
@@ -1343,31 +1336,28 @@ class CakeResponseTest extends CakeTestCase {
 			'_flushBuffer'
 		));
 
-		$response->expects($this->at(0))
+		$response->expects($this->at(0, array('ini')))
 			->method('type')
-			->with('ini')
+			
 			->will($this->returnValue(false));
 
-		$response->expects($this->at(1))
+		$response->expects($this->at(1, array('application/octet-stream')))
 			->method('type')
-			->with('application/octet-stream')
+			
 			->will($this->returnValue(false));
 
 		$response->expects($this->once())
 			->method('download')
 			->with('no_section.ini');
 
-		$response->expects($this->at(3))
-			->method('header')
-			->with('Content-Transfer-Encoding', 'binary');
+		$response->expects($this->at(3, array('Content-Transfer-Encoding', 'binary')))
+			->method('header');
 
-		$response->expects($this->at(4))
-			->method('header')
-			->with('Accept-Ranges', 'bytes');
+		$response->expects($this->at(4, array('Accept-Ranges', 'bytes')))
+			->method('header');
 
-		$response->expects($this->at(5))
-			->method('header')
-			->with('Content-Length', 35);
+		$response->expects($this->at(5, array('Content-Length', 35)))
+			->method('header');
 
 		$response->expects($this->once())->method('_clearBuffer');
 		$response->expects($this->once())->method('_flushBuffer');
@@ -1407,31 +1397,28 @@ class CakeResponseTest extends CakeTestCase {
 			'_flushBuffer'
 		));
 
-		$response->expects($this->at(0))
+		$response->expects($this->at(0, array('ini')))
 			->method('type')
-			->with('ini')
+			
 			->will($this->returnValue(false));
 
-		$response->expects($this->at(1))
+		$response->expects($this->at(1, array('application/force-download')))
 			->method('type')
-			->with('application/force-download')
+			
 			->will($this->returnValue(false));
 
 		$response->expects($this->once())
 			->method('download')
 			->with('config.ini');
 
-		$response->expects($this->at(3))
-			->method('header')
-			->with('Content-Transfer-Encoding', 'binary');
+		$response->expects($this->at(3, array('Content-Transfer-Encoding', 'binary')))
+			->method('header');
 
-		$response->expects($this->at(4))
-			->method('header')
-			->with('Accept-Ranges', 'bytes');
+		$response->expects($this->at(4, array('Accept-Ranges', 'bytes')))
+			->method('header');
 
-		$response->expects($this->at(5))
-			->method('header')
-			->with('Content-Length', 35);
+		$response->expects($this->at(5, array('Content-Length', 35)))
+			->method('header');
 
 		$response->expects($this->once())->method('_clearBuffer');
 		$response->expects($this->once())->method('_flushBuffer');
@@ -1477,9 +1464,8 @@ class CakeResponseTest extends CakeTestCase {
 			->with('ini')
 			->will($this->returnValue(false));
 
-		$response->expects($this->at(1))
-			->method('header')
-			->with('Accept-Ranges', 'bytes');
+		$response->expects($this->at(1, array('Accept-Ranges', 'bytes')))
+			->method('header');
 
 		$response->expects($this->never())
 			->method('download');
@@ -1510,7 +1496,7 @@ class CakeResponseTest extends CakeTestCase {
 			'_flushBuffer'
 		));
 
-		$response->expects($this->any())
+		$response->expects($this->atLeastOnce())
 			->method('type')
 			->with('css')
 			->will($this->returnArgument(0));
@@ -1545,7 +1531,7 @@ class CakeResponseTest extends CakeTestCase {
 			'_flushBuffer'
 		));
 
-		$response->expects($this->any())
+		$response->expects($this->atLeastOnce())
 			->method('type')
 			->with('jpg')
 			->will($this->returnArgument(0));
@@ -1574,7 +1560,7 @@ class CakeResponseTest extends CakeTestCase {
 			'_flushBuffer'
 		));
 
-		$response->expects($this->any())
+		$response->expects($this->atLeastOnce())
 			->method('type')
 			->with('jpg')
 			->will($this->returnArgument(0));
@@ -1627,26 +1613,22 @@ class CakeResponseTest extends CakeTestCase {
 			'_flushBuffer'
 		));
 
-		$response->expects($this->at(1))
-			->method('header')
-			->with('Content-Disposition', 'attachment; filename="test_asset.css"');
+		$response->expects($this->at(1, array('Content-Disposition', 'attachment; filename="test_asset.css"')))
+			->method('header');
 
-		$response->expects($this->at(2))
-			->method('header')
-			->with('Content-Transfer-Encoding', 'binary');
+		$response->expects($this->at(2, array('Content-Transfer-Encoding', 'binary')))
+			->method('header');
 
-		$response->expects($this->at(3))
-			->method('header')
-			->with('Accept-Ranges', 'bytes');
+		$response->expects($this->at(3, array('Accept-Ranges', 'bytes')))
+			->method('header');
 
-		$response->expects($this->at(4))
-			->method('header')
-			->with(array(
+		$response->expects($this->at(4, array(array(
 				'Content-Length' => $length,
 				'Content-Range' => $offsetResponse,
-			));
+			))))
+			->method('header');
 
-		$response->expects($this->any())
+		$response->expects($this->anyInvocation())
 			->method('_isActive')
 			->will($this->returnValue(true));
 
@@ -1682,28 +1664,24 @@ class CakeResponseTest extends CakeTestCase {
 			->with('css')
 			->will($this->returnArgument(0));
 
-		$response->expects($this->at(1))
-			->method('header')
-			->with('Content-Disposition', 'attachment; filename="test_asset.css"');
+		$response->expects($this->at(1, array('Content-Disposition', 'attachment; filename="test_asset.css"')))
+			->method('header');
 
-		$response->expects($this->at(2))
-			->method('header')
-			->with('Content-Transfer-Encoding', 'binary');
+		$response->expects($this->at(2, array('Content-Transfer-Encoding', 'binary')))
+			->method('header');
 
-		$response->expects($this->at(3))
-			->method('header')
-			->with('Accept-Ranges', 'bytes');
+		$response->expects($this->at(3, array('Accept-Ranges', 'bytes')))
+			->method('header');
 
-		$response->expects($this->at(4))
-			->method('header')
-			->with(array(
+		$response->expects($this->at(4, array(array(
 				'Content-Length' => 18,
 				'Content-Range' => 'bytes 8-25/38',
-			));
+			))))
+			->method('header');
 
 		$response->expects($this->once())->method('_clearBuffer');
 
-		$response->expects($this->any())
+		$response->expects($this->anyInvocation())
 			->method('_isActive')
 			->will($this->returnValue(true));
 
@@ -1814,18 +1792,16 @@ class CakeResponseTest extends CakeTestCase {
 			'_flushBuffer'
 		));
 
-		$response->expects($this->at(1))
-			->method('header')
-			->with('Accept-Ranges', 'bytes');
+		$response->expects($this->at(1, array('Accept-Ranges', 'bytes')))
+			->method('header');
 
-		$response->expects($this->at(2))
-			->method('header')
-			->with(array(
+		$response->expects($this->at(2, array(array(
 				'Content-Length' => $length,
 				'Content-Range' => $offsetResponse,
-			));
+			))))
+			->method('header');
 
-		$response->expects($this->any())
+		$response->expects($this->anyInvocation())
 			->method('_isActive')
 			->will($this->returnValue(true));
 
@@ -1861,20 +1837,18 @@ class CakeResponseTest extends CakeTestCase {
 			->with('css')
 			->will($this->returnArgument(0));
 
-		$response->expects($this->at(1))
-			->method('header')
-			->with('Accept-Ranges', 'bytes');
+		$response->expects($this->at(1, array('Accept-Ranges', 'bytes')))
+			->method('header');
 
-		$response->expects($this->at(2))
-			->method('header')
-			->with(array(
+		$response->expects($this->at(2, array(array(
 				'Content-Length' => 18,
 				'Content-Range' => 'bytes 8-25/38',
-			));
+			))))
+			->method('header');
 
 		$response->expects($this->once())->method('_clearBuffer');
 
-		$response->expects($this->any())
+		$response->expects($this->anyInvocation())
 			->method('_isActive')
 			->will($this->returnValue(true));
 
@@ -1908,15 +1882,13 @@ class CakeResponseTest extends CakeTestCase {
 			'_flushBuffer'
 		));
 
-		$response->expects($this->at(1))
-			->method('header')
-			->with('Accept-Ranges', 'bytes');
+		$response->expects($this->at(1, array('Accept-Ranges', 'bytes')))
+			->method('header');
 
-		$response->expects($this->at(2))
-			->method('header')
-			->with(array(
+		$response->expects($this->at(2, array(array(
 				'Content-Range' => 'bytes 0-37/38',
-			));
+			))))
+			->method('header');
 
 		$response->file(
 			CAKE . 'Test' . DS . 'test_app' . DS . 'Vendor' . DS . 'css' . DS . 'test_asset.css',

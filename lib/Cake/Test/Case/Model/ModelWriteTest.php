@@ -8130,7 +8130,7 @@ class ModelWriteTest extends BaseModelTest {
 		$db->endQuote = $testDb->endQuote;
 
 		foreach ($passthrough as $method) {
-			$db->expects($this->any())
+			$db
 				->method($method)
 				->will($this->returnCallback(array($testDb, $method)));
 		}

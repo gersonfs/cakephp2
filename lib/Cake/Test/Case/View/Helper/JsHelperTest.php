@@ -408,14 +408,13 @@ class JsHelperTest extends CakeTestCase {
 		$this->Js->TestJsEngine->expects($this->at(0))
 			->method('get');
 
-		$this->Js->TestJsEngine->expects($this->at(1))
+		$this->Js->TestJsEngine->expects($this->at(1, array('/posts/view/1', $options)))
 			->method('request')
-			->with('/posts/view/1', $options)
+			
 			->will($this->returnValue('--ajax code--'));
 
-		$this->Js->TestJsEngine->expects($this->at(2))
-			->method('event')
-			->with('click', '--ajax code--', $options + array('buffer' => null));
+		$this->Js->TestJsEngine->expects($this->at(2, array('click', '--ajax code--', $options + array('buffer' => null))))
+			->method('event');
 
 		$result = $this->Js->link('test link', '/posts/view/1', $options);
 		$expected = array(
@@ -490,9 +489,9 @@ class JsHelperTest extends CakeTestCase {
 	public function testLinkWithNoBuffering() {
 		$this->_useMock();
 
-		$this->Js->TestJsEngine->expects($this->at(1))
+		$this->Js->TestJsEngine->expects($this->at(1, array('/posts/view/1', array('update' => '#content'))))
 			->method('request')
-			->with('/posts/view/1', array('update' => '#content'))
+			
 			->will($this->returnValue('ajax code'));
 
 		$this->Js->TestJsEngine->expects($this->at(2))
@@ -522,9 +521,9 @@ class JsHelperTest extends CakeTestCase {
 	public function testLinkWithNoBufferingAndSafe() {
 		$this->_useMock();
 
-		$this->Js->TestJsEngine->expects($this->at(1))
+		$this->Js->TestJsEngine->expects($this->at(1, array('/posts/view/1', array('update' => '#content'))))
 			->method('request')
-			->with('/posts/view/1', array('update' => '#content'))
+			
 			->will($this->returnValue('ajax code'));
 
 		$this->Js->TestJsEngine->expects($this->at(2))
@@ -571,9 +570,8 @@ class JsHelperTest extends CakeTestCase {
 			'method' => 'post', 'dataExpression' => true, 'buffer' => null
 		);
 
-		$this->Js->TestJsEngine->expects($this->at(3))
-			->method('event')
-			->with('click', "ajax-code", $params);
+		$this->Js->TestJsEngine->expects($this->at(3, array('click', "ajax-code", $params)))
+			->method('event');
 
 		$result = $this->Js->submit('Save', $options);
 		$expected = array(
@@ -606,9 +604,9 @@ class JsHelperTest extends CakeTestCase {
 			'dataExpression' => true
 		);
 
-		$this->Js->TestJsEngine->expects($this->at(2))
+		$this->Js->TestJsEngine->expects($this->at(2, array('/custom/url', $requestParams)))
 			->method('request')
-			->with('/custom/url', $requestParams)
+			
 			->will($this->returnValue('ajax-code'));
 
 		$params = array(
@@ -616,9 +614,8 @@ class JsHelperTest extends CakeTestCase {
 			'method' => 'post', 'dataExpression' => true, 'buffer' => null
 		);
 
-		$this->Js->TestJsEngine->expects($this->at(3))
-			->method('event')
-			->with('click', "ajax-code", $params);
+		$this->Js->TestJsEngine->expects($this->at(3, array('click', "ajax-code", $params)))
+			->method('event');
 
 		$options = array('update' => '#content', 'id' => 'test-submit', 'url' => '/custom/url');
 		$result = $this->Js->submit('Save', $options);
@@ -659,9 +656,8 @@ class JsHelperTest extends CakeTestCase {
 			'method' => 'post', 'dataExpression' => true, 'buffer' => false
 		);
 
-		$this->Js->TestJsEngine->expects($this->at(3))
-			->method('event')
-			->with('click', "ajax-code", $params);
+		$this->Js->TestJsEngine->expects($this->at(3, array('click', "ajax-code", $params)))
+			->method('event');
 
 		$result = $this->Js->submit('Save', $options);
 		$expected = array(

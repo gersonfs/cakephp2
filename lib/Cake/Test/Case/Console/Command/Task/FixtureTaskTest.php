@@ -204,8 +204,8 @@ class FixtureTaskTest extends CakeTestCase {
 		$this->Task->interactive = true;
 		$this->Task->expects($this->at(0))->method('in')
 			->will($this->returnValue('WHERE 1=1'));
-		$this->Task->expects($this->at(1))->method('in')
-			->with($this->anything(), $this->anything(), '3')
+		$this->Task->expects($this->at(1, array($this->anything(), $this->anything(), '3')))->method('in')
+			
 			->will($this->returnValue('2'));
 
 		$this->Task->connection = 'test';
@@ -275,12 +275,11 @@ class FixtureTaskTest extends CakeTestCase {
 		$this->Task->expects($this->never())
 			->method('in');
 
-		$this->Task->expects($this->at(0))
-			->method('createFile')
-			->with($filename, $this->logicalAnd(
+		$this->Task->expects($this->at(0, array($filename, $this->logicalAnd(
 				$this->stringContains('class ArticleFixture'),
 				$this->stringContains("\$import = array('model' => 'Article'")
-			));
+			))))
+			->method('createFile');
 
 		$this->Task->execute();
 	}
@@ -303,12 +302,11 @@ class FixtureTaskTest extends CakeTestCase {
 		$this->Task->expects($this->never())
 			->method('in');
 
-		$this->Task->expects($this->at(0))
-			->method('createFile')
-			->with($filename, $this->logicalAnd(
+		$this->Task->expects($this->at(0, array($filename, $this->logicalAnd(
 				$this->stringContains('class ArticleFixture'),
 				$this->stringContains("\$import = array('model' => 'Article', 'connection' => 'test')")
-			));
+			))))
+			->method('createFile');
 
 		$this->Task->execute();
 	}
@@ -324,8 +322,7 @@ class FixtureTaskTest extends CakeTestCase {
 		$this->Task->args = array('article');
 		$filename = '/my/path/ArticleFixture.php';
 
-		$this->Task->expects($this->at(0))->method('createFile')
-			->with($filename, $this->stringContains('class ArticleFixture'));
+		$this->Task->expects($this->at(0, array($filename, $this->stringContains('class ArticleFixture'))))->method('createFile');
 
 		$this->Task->execute();
 	}
@@ -339,19 +336,17 @@ class FixtureTaskTest extends CakeTestCase {
 		$this->Task->connection = 'test';
 		$this->Task->path = '/my/path/';
 		$this->Task->args = array('all');
-		$this->Task->Model->expects($this->any())
+		$this->Task->Model
 			->method('listAll')
 			->will($this->returnValue(array('articles', 'comments')));
 
 		$filename = '/my/path/ArticleFixture.php';
-		$this->Task->expects($this->at(0))
-			->method('createFile')
-			->with($filename, $this->stringContains('class ArticleFixture'));
+		$this->Task->expects($this->at(0, array($filename, $this->stringContains('class ArticleFixture'))))
+			->method('createFile');
 
 		$filename = '/my/path/CommentFixture.php';
-		$this->Task->expects($this->at(1))
-			->method('createFile')
-			->with($filename, $this->stringContains('class CommentFixture'));
+		$this->Task->expects($this->at(1, array($filename, $this->stringContains('class CommentFixture'))))
+			->method('createFile');
 
 		$this->Task->execute();
 	}
@@ -367,16 +362,14 @@ class FixtureTaskTest extends CakeTestCase {
 		$this->Task->args = array('all');
 		$this->Task->params = array('count' => 10, 'records' => true);
 
-		$this->Task->Model->expects($this->any())->method('listAll')
+		$this->Task->Model->method('listAll')
 			->will($this->returnValue(array('Articles', 'comments')));
 
 		$filename = '/my/path/ArticleFixture.php';
-		$this->Task->expects($this->at(0))->method('createFile')
-			->with($filename, $this->stringContains("'title' => 'Third Article'"));
+		$this->Task->expects($this->at(0, array($filename, $this->stringContains("'title' => 'Third Article'"))))->method('createFile');
 
 		$filename = '/my/path/CommentFixture.php';
-		$this->Task->expects($this->at(1))->method('createFile')
-			->with($filename, $this->stringContains("'comment' => 'First Comment for First Article'"));
+		$this->Task->expects($this->at(1, array($filename, $this->stringContains("'comment' => 'First Comment for First Article'"))))->method('createFile');
 		$this->Task->expects($this->exactly(2))->method('createFile');
 
 		$this->Task->all();
@@ -393,16 +386,14 @@ class FixtureTaskTest extends CakeTestCase {
 		$this->Task->args = array('all');
 		$this->Task->params = array('schema' => true);
 
-		$this->Task->Model->expects($this->any())->method('listAll')
+		$this->Task->Model->method('listAll')
 			->will($this->returnValue(array('Articles', 'comments')));
 
 		$filename = '/my/path/ArticleFixture.php';
-		$this->Task->expects($this->at(0))->method('createFile')
-			->with($filename, $this->stringContains('public $import = array(\'model\' => \'Article\''));
+		$this->Task->expects($this->at(0, array($filename, $this->stringContains('public $import = array(\'model\' => \'Article\''))))->method('createFile');
 
 		$filename = '/my/path/CommentFixture.php';
-		$this->Task->expects($this->at(1))->method('createFile')
-			->with($filename, $this->stringContains('public $import = array(\'model\' => \'Comment\''));
+		$this->Task->expects($this->at(1, array($filename, $this->stringContains('public $import = array(\'model\' => \'Comment\''))))->method('createFile');
 		$this->Task->expects($this->exactly(2))->method('createFile');
 
 		$this->Task->all();
@@ -417,9 +408,9 @@ class FixtureTaskTest extends CakeTestCase {
 		$this->Task->connection = 'test';
 		$this->Task->path = '/my/path/';
 
-		$this->Task->expects($this->any())->method('in')->will($this->returnValue('y'));
-		$this->Task->Model->expects($this->any())->method('getName')->will($this->returnValue('Article'));
-		$this->Task->Model->expects($this->any())->method('getTable')
+		$this->Task->method('in')->will($this->returnValue('y'));
+		$this->Task->Model->method('getName')->will($this->returnValue('Article'));
+		$this->Task->Model->expects($this->atLeastOnce())->method('getTable')
 			->with('Article')
 			->will($this->returnValue('articles'));
 
@@ -494,11 +485,9 @@ class FixtureTaskTest extends CakeTestCase {
 		$this->Task->path = '/my/path/';
 		$filename = '/my/path/ArticleFixture.php';
 
-		$this->Task->expects($this->at(0))->method('createFile')
-			->with($filename, $this->stringContains('ArticleFixture'));
+		$this->Task->expects($this->at(0, array($filename, $this->stringContains('ArticleFixture'))))->method('createFile');
 
-		$this->Task->expects($this->at(1))->method('createFile')
-			->with($filename, $this->stringContains('<?php'));
+		$this->Task->expects($this->at(1, array($filename, $this->stringContains('<?php'))))->method('createFile');
 
 		$this->Task->generateFixtureFile('Article', array());
 		$this->Task->generateFixtureFile('Article', array());
@@ -517,8 +506,7 @@ class FixtureTaskTest extends CakeTestCase {
 
 		//fake plugin path
 		CakePlugin::load('TestFixture', array('path' => APP . 'Plugin' . DS . 'TestFixture' . DS));
-		$this->Task->expects($this->at(0))->method('createFile')
-			->with($filename, $this->stringContains('class Article'));
+		$this->Task->expects($this->at(0, array($filename, $this->stringContains('class Article'))))->method('createFile');
 
 		$this->Task->generateFixtureFile('Article', array());
 		CakePlugin::unload();

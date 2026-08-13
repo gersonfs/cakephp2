@@ -102,14 +102,11 @@ class ConsoleOutputTest extends CakeTestCase {
 	public function testOverwrite() {
 		$testString = "Text";
 
-		$this->output->expects($this->at(0))->method('_write')
-			->with($testString);
+		$this->output->expects($this->at(0, array($testString)))->method('_write');
 
-		$this->output->expects($this->at(1))->method('_write')
-			->with("");
+		$this->output->expects($this->at(1, array("")))->method('_write');
 
-		$this->output->expects($this->at(2))->method('_write')
-			->with("Overwriting text");
+		$this->output->expects($this->at(2, array("Overwriting text")))->method('_write');
 
 		$this->output->write($testString, 0);
 		$this->output->overwrite("Overwriting text");

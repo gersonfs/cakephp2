@@ -1008,83 +1008,59 @@ class ViewTest extends CakeTestCase {
 		$View->helpers = array();
 		$View->Helpers = $this->getMock('HelperCollection', array('trigger'), array($View));
 
-		$View->Helpers->expects($this->at(0))->method('trigger')
-			->with(
-				$this->logicalAnd(
+		$View->Helpers->expects($this->at(0, array($this->logicalAnd(
 					$this->isInstanceOf('CakeEvent'),
 					$this->callback(function (\CakeEvent $event) use ($View) {
 						return $event->name() == 'View.beforeRender' && $event->subject() == $View;
 					})
-				)
-			);
-		$View->Helpers->expects($this->at(1))->method('trigger')
-			->with(
-				$this->logicalAnd(
+				))))->method('trigger');
+		$View->Helpers->expects($this->at(1, array($this->logicalAnd(
 					$this->isInstanceOf('CakeEvent'),
 					$this->callback(function (\CakeEvent $event) use ($View) {
 						return $event->name() == 'View.beforeRenderFile' && $event->subject() == $View;
 					})
-				)
-			);
+				))))->method('trigger');
 
-		$View->Helpers->expects($this->at(2))->method('trigger')
-			->with(
-				$this->logicalAnd(
+		$View->Helpers->expects($this->at(2, array($this->logicalAnd(
 					$this->isInstanceOf('CakeEvent'),
 					$this->callback(function (\CakeEvent $event) use ($View) {
 						return $event->name() == 'View.afterRenderFile' && $event->subject() == $View;
 					})
-				)
-			);
-		$View->Helpers->expects($this->at(3))->method('trigger')
-			->with(
-				$this->logicalAnd(
+				))))->method('trigger');
+		$View->Helpers->expects($this->at(3, array($this->logicalAnd(
 					$this->isInstanceOf('CakeEvent'),
 					$this->callback(function (\CakeEvent $event) use ($View) {
 						return $event->name() == 'View.afterRender' && $event->subject() == $View;
 					})
-				)
-			);
+				))))->method('trigger');
 
-		$View->Helpers->expects($this->at(4))->method('trigger')
-			->with(
-				$this->logicalAnd(
+		$View->Helpers->expects($this->at(4, array($this->logicalAnd(
 					$this->isInstanceOf('CakeEvent'),
 					$this->callback(function (\CakeEvent $event) use ($View) {
 						return $event->name() == 'View.beforeLayout' && $event->subject() == $View;
 					})
-				)
-			);
+				))))->method('trigger');
 
-		$View->Helpers->expects($this->at(5))->method('trigger')
-			->with(
-				$this->logicalAnd(
+		$View->Helpers->expects($this->at(5, array($this->logicalAnd(
 					$this->isInstanceOf('CakeEvent'),
 					$this->callback(function (\CakeEvent $event) use ($View) {
 						return $event->name() == 'View.beforeRenderFile' && $event->subject() == $View;
 					})
-				)
-			);
+				))))->method('trigger');
 
-		$View->Helpers->expects($this->at(6))->method('trigger')
-			->with(
-				$this->logicalAnd(
+		$View->Helpers->expects($this->at(6, array($this->logicalAnd(
 					$this->isInstanceOf('CakeEvent'),
 					$this->callback(function (\CakeEvent $event) use ($View) {
 						return $event->name() == 'View.afterRenderFile' && $event->subject() == $View;
 					})
-				)
-			);
+				))))->method('trigger');
 
-		$View->Helpers->expects($this->at(7))->method('trigger')
-			->with(
-				$this->logicalAnd(
+		$View->Helpers->expects($this->at(7, array($this->logicalAnd(
 					$this->isInstanceOf('CakeEvent'),
 					$this->callback(function (\CakeEvent $event) use ($View) {
 						return $event->name() == 'View.afterLayout' && $event->subject() == $View;
 					})
-				)
-			);
+				))))->method('trigger');
 
 		$View->render('index');
 	}

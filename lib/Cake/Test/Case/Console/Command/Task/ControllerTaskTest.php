@@ -125,10 +125,10 @@ class ControllerTaskTest extends CakeTestCase {
 
 		$this->Task->connection = 'test';
 		$this->Task->interactive = true;
-		$this->Task->expects($this->at(2))->method('out')->with(' 1. BakeArticles');
-		$this->Task->expects($this->at(3))->method('out')->with(' 2. BakeArticlesBakeTags');
-		$this->Task->expects($this->at(4))->method('out')->with(' 3. BakeComments');
-		$this->Task->expects($this->at(5))->method('out')->with(' 4. BakeTags');
+		$this->Task->expects($this->at(2, array(' 1. BakeArticles')))->method('out');
+		$this->Task->expects($this->at(3, array(' 2. BakeArticlesBakeTags')))->method('out');
+		$this->Task->expects($this->at(4, array(' 3. BakeComments')))->method('out');
+		$this->Task->expects($this->at(5, array(' 4. BakeTags')))->method('out');
 
 		$expected = array('BakeArticles', 'BakeArticlesBakeTags', 'BakeComments', 'BakeTags');
 		$result = $this->Task->listAll('test');
@@ -152,7 +152,7 @@ class ControllerTaskTest extends CakeTestCase {
 			$this->markTestSkipped('Additional tables detected.');
 		}
 		$this->Task->interactive = true;
-		$this->Task->expects($this->any())->method('in')->will(
+		$this->Task->method('in')->will(
 			$this->onConsecutiveCalls(3, 1)
 		);
 
@@ -173,7 +173,7 @@ class ControllerTaskTest extends CakeTestCase {
 	public function testGetNameInvalidIndex() {
 		$this->Task->interactive = true;
 		$invalidIndex = count($this->Task->listAll('test')) + 1;
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls($invalidIndex, 'q'));
 
 		$this->Task->expects($this->once())->method('err');
@@ -188,7 +188,7 @@ class ControllerTaskTest extends CakeTestCase {
  * @return void
  */
 	public function testDoHelpersNo() {
-		$this->Task->expects($this->any())->method('in')->will($this->returnValue('n'));
+		$this->Task->method('in')->will($this->returnValue('n'));
 		$result = $this->Task->doHelpers();
 		$this->assertSame(array(), $result);
 	}
@@ -225,7 +225,7 @@ class ControllerTaskTest extends CakeTestCase {
  * @return void
  */
 	public function testDoComponentsNo() {
-		$this->Task->expects($this->any())->method('in')->will($this->returnValue('n'));
+		$this->Task->method('in')->will($this->returnValue('n'));
 		$result = $this->Task->doComponents();
 		$this->assertSame(array('Paginator'), $result);
 	}
@@ -269,9 +269,9 @@ class ControllerTaskTest extends CakeTestCase {
 		$helpers = array('Js', 'Time');
 		$components = array('Acl', 'Auth');
 
-		$this->Task->expects($this->at(4))->method('out')->with("Controller Name:\n\t$controller");
-		$this->Task->expects($this->at(5))->method('out')->with("Helpers:\n\tJs, Time");
-		$this->Task->expects($this->at(6))->method('out')->with("Components:\n\tAcl, Auth");
+		$this->Task->expects($this->at(4, array("Controller Name:\n\t$controller")))->method('out');
+		$this->Task->expects($this->at(5, array("Helpers:\n\tJs, Time")))->method('out');
+		$this->Task->expects($this->at(6, array("Components:\n\tAcl, Auth")))->method('out');
 		$this->Task->confirmController($controller, $scaffold, $helpers, $components);
 	}
 
@@ -283,7 +283,7 @@ class ControllerTaskTest extends CakeTestCase {
 	public function testBake() {
 		$helpers = array('Js', 'Time');
 		$components = array('Acl', 'Auth');
-		$this->Task->expects($this->any())->method('createFile')->will($this->returnValue(true));
+		$this->Task->method('createFile')->will($this->returnValue(true));
 
 		$result = $this->Task->bake('Articles', null, $helpers, $components);
 		$expected = file_get_contents(CAKE . 'Test' . DS . 'bake_compare' . DS . 'Controller' . DS . 'NoActions.ctp');
@@ -310,14 +310,10 @@ class ControllerTaskTest extends CakeTestCase {
 		CakePlugin::load('ControllerTest', array('path' => APP . 'Plugin' . DS . 'ControllerTest' . DS));
 		$path = APP . 'Plugin' . DS . 'ControllerTest' . DS . 'Controller' . DS . 'ArticlesController.php';
 
-		$this->Task->expects($this->at(1))->method('createFile')->with(
-			$path,
-			new \PHPUnit\Framework\Constraint\IsAnything()
-		);
-		$this->Task->expects($this->at(3))->method('createFile')->with(
-			$path,
-			$this->stringContains('ArticlesController extends ControllerTestAppController')
-		)->will($this->returnValue(true));
+		$this->Task->expects($this->at(1, array($path,
+			new \PHPUnit\Framework\Constraint\IsAnything())))->method('createFile');
+		$this->Task->expects($this->at(3, array($path,
+			$this->stringContains('ArticlesController extends ControllerTestAppController'))))->method('createFile')->will($this->returnValue(true));
 
 		$this->Task->bake('Articles', '--actions--', array(), array(), array());
 
@@ -393,7 +389,7 @@ class ControllerTaskTest extends CakeTestCase {
 		$this->Task->connection = 'test';
 		$this->Task->path = '/my/path/';
 
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls(
 				'1',
 				'y', // build interactive
@@ -429,7 +425,7 @@ class ControllerTaskTest extends CakeTestCase {
 		$this->Task->interactive = true;
 		$this->Task->path = '/my/path/';
 
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls(
 				'1',
 				'y', // build interactive
@@ -442,7 +438,7 @@ class ControllerTaskTest extends CakeTestCase {
 				'y' // looks good?
 			));
 
-		$this->Task->Project->expects($this->any())
+		$this->Task->Project
 			->method('getPrefix')
 			->will($this->returnValue('admin_'));
 
@@ -471,7 +467,7 @@ class ControllerTaskTest extends CakeTestCase {
 		$this->Task->path = '/my/path/';
 		$this->Task->args = array('all');
 
-		$this->Task->expects($this->any())->method('_checkUnitTest')->will($this->returnValue(true));
+		$this->Task->method('_checkUnitTest')->will($this->returnValue(true));
 		$this->Task->Test->expects($this->once())->method('bake');
 
 		$filename = '/my/path/BakeArticlesController.php';
@@ -499,10 +495,10 @@ class ControllerTaskTest extends CakeTestCase {
 		$this->Task->args = array('all');
 		$this->Task->params['admin'] = true;
 
-		$this->Task->Project->expects($this->any())
+		$this->Task->Project
 			->method('getPrefix')
 			->will($this->returnValue('admin_'));
-		$this->Task->expects($this->any())
+		$this->Task
 			->method('_checkUnitTest')
 			->will($this->returnValue(true));
 		$this->Task->Test->expects($this->once())->method('bake');
@@ -589,7 +585,7 @@ class ControllerTaskTest extends CakeTestCase {
  * @return void
  */
 	public function testExecuteWithControllerAndBoth() {
-		$this->Task->Project->expects($this->any())->method('getPrefix')->will($this->returnValue('admin_'));
+		$this->Task->Project->method('getPrefix')->will($this->returnValue('admin_'));
 		$this->Task->connection = 'test';
 		$this->Task->path = '/my/path/';
 		$this->Task->args = array('BakeArticles');
@@ -608,7 +604,7 @@ class ControllerTaskTest extends CakeTestCase {
  * @return void
  */
 	public function testExecuteWithControllerAndAdmin() {
-		$this->Task->Project->expects($this->any())->method('getPrefix')->will($this->returnValue('admin_'));
+		$this->Task->Project->method('getPrefix')->will($this->returnValue('admin_'));
 		$this->Task->connection = 'test';
 		$this->Task->path = '/my/path/';
 		$this->Task->args = array('BakeArticles');

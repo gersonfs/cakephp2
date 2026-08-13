@@ -37,7 +37,7 @@ class ControllerAuthorizeTest extends CakeTestCase {
 		parent::setUp();
 		$this->controller = $this->getMock('Controller', array('isAuthorized'), array(), '', false);
 		$this->components = $this->getMock('ComponentCollection');
-		$this->components->expects($this->any())
+		$this->components
 			->method('getController')
 			->will($this->returnValue($this->controller));
 

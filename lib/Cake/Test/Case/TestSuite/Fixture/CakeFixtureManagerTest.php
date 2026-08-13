@@ -65,7 +65,6 @@ class CakeFixtureManagerTest extends CakeTestCase {
 			->method('truncate')
 			->will($this->returnValue(true));
 		$MockFixture
-			->expects($this->any())
 			->method('insert')
 			->will($this->returnValue(true));
 		$MockFixture->created = array('test');
@@ -125,7 +124,7 @@ class CakeFixtureManagerTest extends CakeTestCase {
 		}
 		$db = $this->getMock('DboSource', $dboMethods);
 		$db->config['prefix'] = '';
-		$db->expects($this->any())
+		$db
 			->method('listSources')
 			->will($this->returnValue(array($MockFixture->table)));
 

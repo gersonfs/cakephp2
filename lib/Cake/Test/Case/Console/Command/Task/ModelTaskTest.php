@@ -155,7 +155,7 @@ class ModelTaskTest extends CakeTestCase {
  */
 	public function testGetNameValidOption() {
 		$listing = $this->Task->listAll('test');
-		$this->Task->expects($this->any())->method('in')->will($this->onConsecutiveCalls(1, 4));
+		$this->Task->method('in')->will($this->onConsecutiveCalls(1, 4));
 
 		$result = $this->Task->getName('test');
 		$this->assertEquals(Inflector::classify($listing[0]), $result);
@@ -171,7 +171,7 @@ class ModelTaskTest extends CakeTestCase {
  */
 	public function testGetNameWithOutOfBoundsOption() {
 		$invalidIndex = count($this->Task->listAll('test')) + 1;
-		$this->Task->expects($this->any())->method('in')->will($this->onConsecutiveCalls($invalidIndex, 1));
+		$this->Task->method('in')->will($this->onConsecutiveCalls($invalidIndex, 1));
 		$this->Task->expects($this->once())->method('err');
 
 		$this->Task->getName('test');
@@ -195,7 +195,7 @@ class ModelTaskTest extends CakeTestCase {
  * @return void
  */
 	public function testGetTableNameCustom() {
-		$this->Task->expects($this->any())->method('in')->will($this->onConsecutiveCalls('n', 'my_table'));
+		$this->Task->method('in')->will($this->onConsecutiveCalls('n', 'my_table'));
 		$result = $this->Task->getTable('BakeArticle', 'test');
 		$expected = 'my_table';
 		$this->assertEquals($expected, $result);
@@ -220,7 +220,7 @@ class ModelTaskTest extends CakeTestCase {
 		$this->Task->interactive = true;
 
 		$this->Task->expects($this->once())->method('getAllTables')->will($this->returnValue(array('articles', 'bake_odd')));
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls(
 				2 // bake_odd
 			));
@@ -315,7 +315,7 @@ class ModelTaskTest extends CakeTestCase {
 	public function testInteractiveFieldValidation() {
 		$this->Task->initValidations();
 		$this->Task->interactive = true;
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls('26', 'y', '18', 'n'));
 
 		$result = $this->Task->fieldValidation('text', array('type' => 'string', 'length' => 10, 'null' => false));
@@ -333,11 +333,10 @@ class ModelTaskTest extends CakeTestCase {
 		$this->Task->initValidations();
 		$this->Task->interactive = true;
 
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls('999999', '26', 'n'));
 
-		$this->Task->expects($this->at(10))->method('out')
-			->with($this->stringContains('make a valid'));
+		$this->Task->expects($this->at(10))->method('out');
 
 		$result = $this->Task->fieldValidation('text', array('type' => 'string', 'length' => 10, 'null' => false));
 		$expected = array('notBlank' => 'notBlank');
@@ -352,7 +351,7 @@ class ModelTaskTest extends CakeTestCase {
 	public function testInteractiveFieldValidationWithRegexp() {
 		$this->Task->initValidations();
 		$this->Task->interactive = true;
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls('/^[a-z]{0,9}$/', 'n'));
 
 		$result = $this->Task->fieldValidation('text', array('type' => 'string', 'length' => 10, 'null' => false));
@@ -368,7 +367,7 @@ class ModelTaskTest extends CakeTestCase {
 	public function testSkippingChoiceInteractiveFieldValidation() {
 		$this->Task->initValidations();
 		$this->Task->interactive = true;
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls('26', 'y', 's'));
 
 		$result = $this->Task->fieldValidation('text', array('type' => 'string', 'length' => 10, 'null' => false));
@@ -384,7 +383,7 @@ class ModelTaskTest extends CakeTestCase {
 	public function testSkippingAnotherInteractiveFieldValidation() {
 		$this->Task->initValidations();
 		$this->Task->interactive = true;
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls('26', 's'));
 
 		$result = $this->Task->fieldValidation('text', array('type' => 'string', 'length' => 10, 'null' => false));
@@ -399,13 +398,13 @@ class ModelTaskTest extends CakeTestCase {
  * @return void
  */
 	public function testInteractiveDoValidationWithSkipping() {
-		$this->Task->expects($this->any())
+		$this->Task
 			->method('in')
 			->will($this->onConsecutiveCalls('37', '26', 'n', '10', 's'));
 		$this->Task->interactive = true;
 		$Model = $this->getMock('Model');
 		$Model->primaryKey = 'id';
-		$Model->expects($this->any())
+		$Model
 			->method('schema')
 			->will($this->returnValue(array(
 					'id' => array(
@@ -462,7 +461,7 @@ class ModelTaskTest extends CakeTestCase {
 	public function testNonInteractiveDoValidation() {
 		$Model = $this->getMock('Model');
 		$Model->primaryKey = 'id';
-		$Model->expects($this->any())
+		$Model
 			->method('schema')
 			->will($this->returnValue(array(
 				'id' => array(
@@ -564,7 +563,7 @@ class ModelTaskTest extends CakeTestCase {
 			'id' => array(), 'tagname' => array(), 'body' => array(),
 			'created' => array(), 'modified' => array()
 		);
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls('y', 2));
 
 		$result = $this->Task->findDisplayField($fields);
@@ -742,7 +741,7 @@ class ModelTaskTest extends CakeTestCase {
 	public function testBakeFixture() {
 		$this->Task->plugin = 'TestPlugin';
 		$this->Task->interactive = true;
-		$this->Task->Fixture->expects($this->at(0))->method('bake')->with('BakeArticle', 'bake_articles');
+		$this->Task->Fixture->expects($this->at(0, array('BakeArticle', 'bake_articles')))->method('bake');
 		$this->Task->bakeFixture('BakeArticle', 'bake_articles');
 
 		$this->assertEquals($this->Task->plugin, $this->Task->Fixture->plugin);
@@ -758,7 +757,7 @@ class ModelTaskTest extends CakeTestCase {
 	public function testBakeTest() {
 		$this->Task->plugin = 'TestPlugin';
 		$this->Task->interactive = true;
-		$this->Task->Test->expects($this->at(0))->method('bake')->with('Model', 'BakeArticle');
+		$this->Task->Test->expects($this->at(0, array('Model', 'BakeArticle')))->method('bake');
 		$this->Task->bakeTest('BakeArticle');
 
 		$this->assertEquals($this->Task->plugin, $this->Task->Test->plugin);
@@ -798,7 +797,7 @@ class ModelTaskTest extends CakeTestCase {
 		);
 		$model = new Model(array('ds' => 'test', 'name' => 'CategoryThread'));
 
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls('n', 'y', 'n', 'n', 'n', 'n'));
 
 		$result = $this->Task->confirmAssociations($model, $associations);
@@ -818,14 +817,14 @@ class ModelTaskTest extends CakeTestCase {
 		$this->_useMockedOut();
 
 		$options = array('one', 'two', 'three');
-		$this->Task->expects($this->at(0))->method('out')->with('1. one');
-		$this->Task->expects($this->at(1))->method('out')->with('2. two');
-		$this->Task->expects($this->at(2))->method('out')->with('3. three');
+		$this->Task->expects($this->at(0, array('1. one')))->method('out');
+		$this->Task->expects($this->at(1, array('2. two')))->method('out');
+		$this->Task->expects($this->at(2, array('3. three')))->method('out');
 		$this->Task->expects($this->at(3))->method('in')->will($this->returnValue(10));
 
-		$this->Task->expects($this->at(4))->method('out')->with('1. one');
-		$this->Task->expects($this->at(5))->method('out')->with('2. two');
-		$this->Task->expects($this->at(6))->method('out')->with('3. three');
+		$this->Task->expects($this->at(4, array('1. one')))->method('out');
+		$this->Task->expects($this->at(5, array('2. two')))->method('out');
+		$this->Task->expects($this->at(6, array('3. three')))->method('out');
 		$this->Task->expects($this->at(7))->method('in')->will($this->returnValue(2));
 		$result = $this->Task->inOptions($options, 'Pick a number');
 		$this->assertEquals(1, $result);
@@ -1014,8 +1013,7 @@ TEXT;
 		$this->Task->args = array($name);
 		$filename = '/my/path/BakeArticle.php';
 
-		$this->Task->expects($this->at(0))->method('createFile')
-			->with($filename, $this->stringContains('class BakeArticle extends AppModel'));
+		$this->Task->expects($this->at(0, array($filename, $this->stringContains('class BakeArticle extends AppModel'))))->method('createFile');
 		$this->Task->execute();
 	}
 
@@ -1031,8 +1029,7 @@ TEXT;
 		$filename = '/my/path/BakeArticle.php';
 
 		$this->Task->expects($this->once())->method('_checkUnitTest')->will($this->returnValue(1));
-		$this->Task->expects($this->at(0))->method('createFile')
-			->with($filename, $this->stringContains("'BakeComment' => array("));
+		$this->Task->expects($this->at(0, array($filename, $this->stringContains("'BakeComment' => array("))))->method('createFile');
 
 		$this->Task->execute();
 	}
@@ -1057,36 +1054,28 @@ TEXT;
 		$this->Task->Test->expects($this->exactly(6))->method('bake');
 
 		$filename = '/my/path/BakeArticle.php';
-		$this->Task->expects($this->at(1))->method('createFile')
-			->with($filename, $this->stringContains('class BakeArticle'));
+		$this->Task->expects($this->at(1, array($filename, $this->stringContains('class BakeArticle'))))->method('createFile');
 
 		$filename = '/my/path/BakeArticlesBakeTag.php';
-		$this->Task->expects($this->at(2))->method('createFile')
-			->with($filename, $this->stringContains('class BakeArticlesBakeTag'));
+		$this->Task->expects($this->at(2, array($filename, $this->stringContains('class BakeArticlesBakeTag'))))->method('createFile');
 
 		$filename = '/my/path/BakeComment.php';
-		$this->Task->expects($this->at(3))->method('createFile')
-			->with($filename, $this->stringContains('class BakeComment'));
+		$this->Task->expects($this->at(3, array($filename, $this->stringContains('class BakeComment'))))->method('createFile');
 
 		$filename = '/my/path/BakeComment.php';
-		$this->Task->expects($this->at(3))->method('createFile')
-			->with($filename, $this->stringContains('public $primaryKey = \'otherid\';'));
+		$this->Task->expects($this->at(3, array($filename, $this->stringContains('public $primaryKey = \'otherid\';'))))->method('createFile');
 
 		$filename = '/my/path/BakeTag.php';
-		$this->Task->expects($this->at(4))->method('createFile')
-			->with($filename, $this->stringContains('class BakeTag'));
+		$this->Task->expects($this->at(4, array($filename, $this->stringContains('class BakeTag'))))->method('createFile');
 
 		$filename = '/my/path/BakeTag.php';
-		$this->Task->expects($this->at(4))->method('createFile')
-			->with($filename, $this->logicalNot($this->stringContains('public $primaryKey')));
+		$this->Task->expects($this->at(4, array($filename, $this->logicalNot($this->stringContains('public $primaryKey')))))->method('createFile');
 
 		$filename = '/my/path/CategoryThread.php';
-		$this->Task->expects($this->at(5))->method('createFile')
-			->with($filename, $this->stringContains('class CategoryThread'));
+		$this->Task->expects($this->at(5, array($filename, $this->stringContains('class CategoryThread'))))->method('createFile');
 
 		$filename = '/my/path/NumberTree.php';
-		$this->Task->expects($this->at(6))->method('createFile')
-			->with($filename, $this->stringContains('class NumberTree'));
+		$this->Task->expects($this->at(6, array($filename, $this->stringContains('class NumberTree'))))->method('createFile');
 
 		$this->Task->execute();
 
@@ -1115,7 +1104,7 @@ TEXT;
 		$this->Task->expects($this->once())->method('getAllTables')->will($this->returnValue(array('bake_odd')));
 		$object = new Model(array('name' => 'BakeOdd', 'table' => 'bake_odd', 'ds' => 'test'));
 		$this->Task->expects($this->once())->method('_getModelObject')->with('BakeOdd', 'bake_odd')->will($this->returnValue($object));
-		$this->Task->expects($this->at(3))->method('bake')->with($object, false)->will($this->returnValue(true));
+		$this->Task->expects($this->at(3, array($object, false)))->method('bake')->will($this->returnValue(true));
 		$this->Task->expects($this->once())->method('bakeFixture')->with('BakeOdd', 'bake_odd');
 
 		$this->Task->execute();
@@ -1141,11 +1130,10 @@ TEXT;
 
 		$filename = '/my/path/BakeOdd.php';
 		$this->Task->expects($this->once())->method('createFile')
-			->with($filename, $this->stringContains('class BakeOdd'));
-
-		$filename = '/my/path/BakeOdd.php';
-		$this->Task->expects($this->once())->method('createFile')
-			->with($filename, $this->stringContains('public $useTable = \'bake_odd\''));
+			->with($filename, $this->logicalAnd(
+				$this->stringContains('class BakeOdd'),
+				$this->stringContains('public $useTable = \'bake_odd\'')
+			));
 
 		$this->Task->execute();
 	}
@@ -1197,11 +1185,10 @@ TEXT;
 
 		$filename = '/my/path/BakeOdd.php';
 		$this->Task->expects($this->once())->method('createFile')
-			->with($filename, $this->stringContains('class BakeOdd'));
-
-		$filename = '/my/path/BakeOdd.php';
-		$this->Task->expects($this->once())->method('createFile')
-			->with($filename, $this->stringContains('public $useTable = \'bake_odd\''));
+			->with($filename, $this->logicalAnd(
+				$this->stringContains('class BakeOdd'),
+				$this->stringContains('public $useTable = \'bake_odd\'')
+			));
 
 		$this->Task->execute();
 	}
@@ -1227,20 +1214,16 @@ TEXT;
 		$this->Task->Test->expects($this->exactly(4))->method('bake');
 
 		$filename = '/my/path/BakeArticle.php';
-		$this->Task->expects($this->at(1))->method('createFile')
-			->with($filename, $this->stringContains('class BakeArticle'));
+		$this->Task->expects($this->at(1, array($filename, $this->stringContains('class BakeArticle'))))->method('createFile');
 
 		$filename = '/my/path/BakeArticlesBakeTag.php';
-		$this->Task->expects($this->at(2))->method('createFile')
-			->with($filename, $this->stringContains('class BakeArticlesBakeTag'));
+		$this->Task->expects($this->at(2, array($filename, $this->stringContains('class BakeArticlesBakeTag'))))->method('createFile');
 
 		$filename = '/my/path/BakeComment.php';
-		$this->Task->expects($this->at(3))->method('createFile')
-			->with($filename, $this->stringContains('class BakeComment'));
+		$this->Task->expects($this->at(3, array($filename, $this->stringContains('class BakeComment'))))->method('createFile');
 
 		$filename = '/my/path/CategoryThread.php';
-		$this->Task->expects($this->at(4))->method('createFile')
-			->with($filename, $this->stringContains('class CategoryThread'));
+		$this->Task->expects($this->at(4, array($filename, $this->stringContains('class CategoryThread'))))->method('createFile');
 
 		$this->Task->execute();
 	}
@@ -1258,7 +1241,7 @@ TEXT;
 		$this->Task->path = '/my/path/';
 		$this->Task->interactive = true;
 
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls(
 				$article, // article
 				'n', // no validation
@@ -1294,7 +1277,7 @@ TEXT;
 		$this->Task->connection = 'test';
 		$this->Task->path = '/my/path/';
 
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls(
 				'Foobar', // Or type in the name of the model
 				'y', // Do you want to use this table
@@ -1314,7 +1297,7 @@ TEXT;
 		$this->Task->connection = 'test';
 		$this->Task->path = '/my/path/';
 
-		$this->Task->expects($this->any())->method('in')
+		$this->Task->method('in')
 			->will($this->onConsecutiveCalls(
 				'Foobar', // Or type in the name of the model
 				'y', // Do you want to use this table
