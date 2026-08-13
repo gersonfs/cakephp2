@@ -92,6 +92,22 @@ class CustomTestEventListener extends CakeEventTestListener implements CakeEvent
 class CakeEventManagerTest extends CakeTestCase {
 
 /**
+ * Puts a clean manager back in the global slot.
+ *
+ * testDispatchLocalHandledByGlobal and testDispatchWithGlobalAndLocalEvents
+ * attach to the global manager and never detach, and other tests here swap it
+ * for a mock. CakeEventManager::listeners() merges the global listeners into
+ * every local manager's result, so whatever stays attached turns up in
+ * testAttachListeners' expected list.
+ *
+ * @return void
+ */
+	public function tearDown(): void {
+		parent::tearDown();
+		CakeEventManager::instance(new CakeEventManager());
+	}
+
+/**
  * Tests the attach() method for a single event key in multiple queues
  *
  * @return void

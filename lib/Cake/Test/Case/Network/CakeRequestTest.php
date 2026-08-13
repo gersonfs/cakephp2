@@ -60,6 +60,13 @@ class TestCakeRequest extends CakeRequest {
 class CakeRequestTest extends CakeTestCase {
 
 /**
+ * $_SERVER as it was before the test, restored in tearDown.
+ *
+ * @var array
+ */
+	protected $_server = array();
+
+/**
  * Setup callback
  *
  * @return void
@@ -72,10 +79,7 @@ class CakeRequestTest extends CakeTestCase {
 		// left behind changes how later tests resolve base paths and query
 		// strings.
 		$this->_get = $_GET;
-		$this->_serverPaths = array();
-		foreach (array('SCRIPT_FILENAME', 'DOCUMENT_ROOT', 'SCRIPT_NAME') as $key) {
-			$this->_serverPaths[$key] = isset($_SERVER[$key]) ? $_SERVER[$key] : null;
-		}
+		$this->_server = $_SERVER;
 		$this->_case = null;
 		if (isset($_GET['case'])) {
 			$this->_case = $_GET['case'];
@@ -108,29 +112,15 @@ class CakeRequestTest extends CakeTestCase {
 			$_GET['case'] = $this->_case;
 		}
 		Configure::write('App', $this->_app);
-		unset(
-			$_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'],
-			$_SERVER['HTTP_X_FORWARDED_HOST'],
-			$_SERVER['HTTP_X_FORWARDED_FOR'],
-			$_SERVER['HTTP_CLIENT_IP'],
-			$_SERVER['REQUEST_URI'],
-			$_SERVER['PHP_SELF'],
-			$_SERVER['PATH_INFO'],
-			$_SERVER['QUERY_STRING'],
-			$_SERVER['HTTP_REFERER'],
-			$_SERVER['CONTENT_TYPE'],
-			$_SERVER['HTTP_CONTENT_TYPE']
-		);
 		$_POST = array();
 		$_FILES = array();
 		$_GET = $this->_get;
-		foreach ($this->_serverPaths as $key => $value) {
-			if ($value === null) {
-				unset($_SERVER[$key]);
-			} else {
-				$_SERVER[$key] = $value;
-			}
-		}
+		// Restoring the whole array rather than unsetting a hand-kept list of
+		// keys: the list had drifted and no longer covered HTTP_USER_AGENT,
+		// which tests here set to MSIE and mobile browser strings.
+		// CakeResponse::file() branches on that header, so an MSIE string left
+		// behind made CakeResponseTest::testFileRange see a second type() call.
+		$_SERVER = $this->_server;
 	}
 
 /**

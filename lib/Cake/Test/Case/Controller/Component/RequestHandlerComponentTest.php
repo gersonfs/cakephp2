@@ -88,6 +88,13 @@ class CustomJsonView extends JsonView {
 class RequestHandlerComponentTest extends CakeTestCase {
 
 /**
+ * $_SERVER as it was before the test, restored in tearDown.
+ *
+ * @var array
+ */
+	protected $_server = array();
+
+/**
  * Controller property
  *
  * @var RequestHandlerTestController
@@ -108,7 +115,7 @@ class RequestHandlerComponentTest extends CakeTestCase {
  */
 	public function setUp(): void {
 		parent::setUp();
-		$this->_serverAccept = isset($_SERVER['HTTP_ACCEPT']) ? $_SERVER['HTTP_ACCEPT'] : null;
+		$this->_server = $_SERVER;
 		$this->_init();
 	}
 
@@ -134,20 +141,13 @@ class RequestHandlerComponentTest extends CakeTestCase {
 	public function tearDown(): void {
 		parent::tearDown();
 		unset($this->RequestHandler, $this->Controller);
-		unset(
-			$_SERVER['HTTP_X_REQUESTED_WITH'],
-			$_SERVER['HTTP_X_PROTOTYPE_VERSION'],
-			$_SERVER['HTTP_IF_NONE_MATCH'],
-			$_SERVER['HTTP_IF_MODIFIED_SINCE']
-		);
 		// 20 tests in this class overwrite HTTP_ACCEPT. Leaving it behind makes
 		// CakeRequest::is('json') true for every later test; AuthComponent then
 		// answers 403 and calls Component::_stop(), an exit() that ends the run.
-		if ($this->_serverAccept === null) {
-			unset($_SERVER['HTTP_ACCEPT']);
-		} else {
-			$_SERVER['HTTP_ACCEPT'] = $this->_serverAccept;
-		}
+		// Restoring the whole array rather than a hand-kept list of keys covers
+		// the rest of the 50-odd $_SERVER writes here as well — CONTENT_TYPE
+		// was reaching CakeRequestTest::testContentType.
+		$_SERVER = $this->_server;
 		if (!headers_sent()) {
 			header('Content-type: text/html'); //reset content type.
 		}

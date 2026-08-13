@@ -156,6 +156,13 @@ class SecurityComponentTest extends CakeTestCase {
 	public $oldSalt;
 
 /**
+ * $_SERVER as it was before the test, restored in tearDown.
+ *
+ * @var array
+ */
+	protected $_server = array();
+
+/**
  * setUp method
  *
  * @return void
@@ -177,6 +184,7 @@ class SecurityComponentTest extends CakeTestCase {
 		$this->Security->csrfCheck = false;
 
 		Configure::write('Security.salt', 'foo!');
+		$this->_server = $_SERVER;
 		$_SERVER['REQUEST_METHOD'] = 'GET';
 	}
 
@@ -187,6 +195,10 @@ class SecurityComponentTest extends CakeTestCase {
  */
 	public function tearDown(): void {
 		parent::tearDown();
+		// testRequireSecureSucceed turns HTTPS on, and CakeSession reads it to
+		// decide on session.cookie_secure. Left behind it changes the session
+		// config every later test sees.
+		$_SERVER = $this->_server;
 		$this->Controller->Session->delete('_Token');
 		$this->Controller->Session->destroy();
 		unset($this->Controller->Security);

@@ -30,4 +30,22 @@ class CakeRequestStub extends CakeRequest {
 		});
 	}
 
+	public function accepts($type = null) {
+		return $this->_cakeResolve('accepts', array($type), function () use ($type) {
+			return parent::accepts($type);
+		});
+	}
+
+	public function parseAccept() {
+		return $this->_cakeResolve('parseAccept', array(), function () {
+			return parent::parseAccept();
+		});
+	}
+
+	public function clientIp($safe = true) {
+		return $this->_cakeResolve('clientIp', array($safe), function () use ($safe) {
+			return parent::clientIp($safe);
+		});
+	}
+
 }

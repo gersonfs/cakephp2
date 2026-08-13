@@ -25,11 +25,19 @@ App::uses('CakeRequest', 'Network');
 class CakeResponseTest extends CakeTestCase {
 
 /**
+ * $_SERVER as it was before the test, restored in tearDown.
+ *
+ * @var array
+ */
+	protected $_server = array();
+
+/**
  * Setup for tests
  *
  * @return void
  */
 	public function setUp(): void {
+		$this->_server = $_SERVER;
 		$_SERVER['HTTP_IF_NONE_MATCH'] = null;
 		$_SERVER['HTTP_IF_MODIFIED_SINCE'] = null;
 		$_SERVER['HTTP_RANGE'] = null;
@@ -43,9 +51,13 @@ class CakeResponseTest extends CakeTestCase {
  * @return void
  */
 	public function tearDown(): void {
-		$_SERVER['HTTP_IF_NONE_MATCH'] = null;
-		$_SERVER['HTTP_IF_MODIFIED_SINCE'] = null;
-		$_SERVER['HTTP_RANGE'] = null;
+		// Restoring the whole array rather than nulling a hand-kept list of
+		// keys. Several tests here set HTTP_USER_AGENT to Opera and MSIE
+		// strings and only put it back when it had a previous value — which
+		// under CLI it never has, so the browser string stayed. That header
+		// steers a branch in CakeResponse::file(), which is what made
+		// testFileRange see type() called twice.
+		$_SERVER = $this->_server;
 		parent::tearDown();
 		ob_end_clean();
 	}

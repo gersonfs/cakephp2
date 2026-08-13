@@ -135,6 +135,12 @@ class CakeSessionTest extends CakeTestCase {
 		Configure::delete('Session');
 		Configure::write('Session', array('defaults' => 'php'));
 		TestCakeSession::destroy();
+		// CakeSession::$_userAgent is static and destroy() leaves it alone. Two
+		// tests here set it to 'bogus!', and start() then stamps that into
+		// Config.userAgent — so whichever of them ran second compared 'bogus!'
+		// against 'bogus!' and saw a valid session where it expected a
+		// mismatch. Emptying it makes the next init() derive it again.
+		TestCakeSession::setUserAgent('');
 		unset($_SESSION);
 		parent::tearDown();
 	}
