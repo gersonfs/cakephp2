@@ -414,7 +414,7 @@ abstract class CakeTestCase extends \PHPUnit\Framework\TestCase {
  * expectation configured.
  *
  * CakePHP's legacy `getMock()` shim is frequently used to build plain
- * stubs (objects that just need to exist or return null). PHPUnit 12
+ * stubs (objects that just need to exist or return null). PHPUnit 12.5+
  * registers every such object and, lacking an invocation rule, emits a
  * "No expectations were configured for the mock object" notice for it.
  * Dropping those rule-less objects from the registry before PHPUnit
@@ -439,18 +439,23 @@ abstract class CakeTestCase extends \PHPUnit\Framework\TestCase {
  * notice for.
  *
  * @return void
+ * @throws LogicException When the installed PHPUnit keeps its mock objects
+ *   somewhere this class does not know about.
  */
 	protected function _dropMockObjectsWithoutExpectations() {
-		if (!property_exists(\PHPUnit\Framework\TestCase::class, 'mockObjects')) {
-			return;
+		list($holder, $property) = $this->_mockObjectStorage();
+		$mockObjects = $property->getValue($holder);
+		if (!is_array($mockObjects)) {
+			throw $this->_unsupportedMockObjectStorage('the list of mock objects is not an array');
 		}
-		$property = new ReflectionProperty(\PHPUnit\Framework\TestCase::class, 'mockObjects');
-		$mockObjects = $property->getValue($this);
 		if (empty($mockObjects)) {
 			return;
 		}
 		$kept = array();
 		foreach ($mockObjects as $entry) {
+			if (!is_array($entry) || !isset($entry['mockObject']) || !is_object($entry['mockObject'])) {
+				throw $this->_unsupportedMockObjectStorage('an entry of the list of mock objects has an unknown shape');
+			}
 			$mockObject = $entry['mockObject'];
 			if (!method_exists($mockObject, '__phpunit_hasInvocationCountRule')) {
 				$kept[] = $entry;
@@ -461,7 +466,55 @@ abstract class CakeTestCase extends \PHPUnit\Framework\TestCase {
 				$kept[] = $entry;
 			}
 		}
-		$property->setValue($this, $kept);
+		$property->setValue($holder, $kept);
+	}
+
+/**
+ * Finds the list where PHPUnit keeps the mock objects of the running test.
+ *
+ * PHPUnit offers no public way to drop a registered mock object, so this
+ * reaches into its private state, which has two layouts:
+ *
+ * - PHPUnit 12 and 13.0 to 13.3: `TestCase::$mockObjects`.
+ * - PHPUnit 13.4 and later: `TestCase::$mockObjectRegistry`, an instance of
+ *   the internal `MockObjectRegistry`, which has its own `$mockObjects`.
+ *
+ * Both hold the same `list<array{type: string, mockObject: object}>`. Anything
+ * else raises an exception instead of quietly leaving every rule-less mock in
+ * place, which would bring back the PHPUnit notices on all of them.
+ *
+ * @return array The object that owns the list and the ReflectionProperty of it.
+ * @throws LogicException When neither layout is found.
+ */
+	protected function _mockObjectStorage() {
+		$testCase = new ReflectionClass(\PHPUnit\Framework\TestCase::class);
+		if ($testCase->hasProperty('mockObjectRegistry')) {
+			$registry = $testCase->getProperty('mockObjectRegistry')->getValue($this);
+			if (is_object($registry) && property_exists($registry, 'mockObjects')) {
+				return array($registry, new ReflectionProperty($registry, 'mockObjects'));
+			}
+			throw $this->_unsupportedMockObjectStorage('TestCase::$mockObjectRegistry has no $mockObjects');
+		}
+		if ($testCase->hasProperty('mockObjects')) {
+			return array($this, $testCase->getProperty('mockObjects'));
+		}
+		throw $this->_unsupportedMockObjectStorage('TestCase has neither $mockObjectRegistry nor $mockObjects');
+	}
+
+/**
+ * Builds the exception for a PHPUnit version whose mock object bookkeeping
+ * this class cannot read.
+ *
+ * @param string $reason What was not found.
+ * @return LogicException
+ */
+	protected function _unsupportedMockObjectStorage($reason) {
+		return new LogicException(sprintf(
+			'CakeTestCase cannot drop mock objects without expectations on PHPUnit %s (%s). ' .
+			'Update CakeTestCase::_mockObjectStorage() for this PHPUnit version.',
+			\PHPUnit\Runner\Version::id(),
+			$reason
+		));
 	}
 
 /**
